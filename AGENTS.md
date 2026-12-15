@@ -52,11 +52,24 @@ Wenn die Nutzerin einen Pull Request will:
 
 ## Vor dem Commit
 
-- Lasse die Tests laufen: `python3 tools/check.py`.
-- Lies `git diff`. Entferne Debug-Ausgaben und auskommentierte Blöcke.
+- Lasse die Prüfung laufen: `python3 tools/check.py`.
+- Lies `git diff`. Entferne Debug-Ausgaben und auskommentierte Blöcke. Wenn ein
+  Skript Text ersetzt hat, lies den Diff danach erneut. Ein Austausch kann
+  Nachbarstellen treffen.
 - Nutze kein `git push --force` auf einem geteilten Branch.
 - Nutze kein `git reset --hard` und kein `git clean -fd`, wenn Arbeit
   ungespeichert ist.
+
+## Bilder
+
+Nutze für neue Bilder die 3D-Bilder aus Microsoft Fluent Emoji (Lizenz MIT):
+
+```text
+https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/<Name>/3D/<slug>_3d.png
+```
+
+Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
+`assets/CREDITS.md` ein.
 
 ## Arbeitsweise
 
@@ -66,3 +79,6 @@ Wenn die Nutzerin einen Pull Request will:
 - Übernimm die vorhandene Struktur und die Konventionen.
 - Ziehe die `README.md` nach, wenn du die Einrichtung änderst.
 - Sage es offen, wenn eine Anweisung nicht ausführbar ist.
+- `python3 tools/check.py` prüft die Dateien, nicht die Spiel-Logik. Wie die
+  Logik geprüft wird, ist offen. Schreibe „geprüft“ nur nach einer Prüfung, die
+  du ausgeführt hast.
