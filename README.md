@@ -1,15 +1,55 @@
 # tidy-game
 
-Ein Aufräum-Spiel. Noch in der Planungsphase — dieser Commit legt nur die
-Projektbasis an (README, `.gitignore`, `AGENTS.md`).
+Ein Aufräum-Spiel im Browser — gedacht für Desktop und Handy.
 
-## Entwicklung
+Stand: **Phase 0**, das Grundgerüst steht. Die Seite ist bewusst ohne Build
+gebaut: reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten,
+kein `node_modules`. Was auf der Seite zu sehen ist, ist noch keine Spielmechanik,
+sondern eine Sortier-Demo: Sie prüft, ob Ziehen mit Maus und Finger funktioniert.
 
-Der Stack ist noch nicht festgelegt. Sobald er steht, gehören hierher:
+## Lokal starten
 
-- die Installations- und Startbefehle
-- der Testbefehl
-- Hinweise zum Branch- und PR-Ablauf (siehe [CONTRIBUTING.md](CONTRIBUTING.md))
+ES-Module laden im Browser nicht über `file://`. Deshalb braucht es einen
+kleinen lokalen Server — Python 3 genügt:
+
+```bash
+python3 -m http.server 8000
+```
+
+Dann <http://localhost:8000> öffnen. Auf dem Handy im selben WLAN geht das über
+die IP des Rechners, zum Beispiel `http://192.168.1.20:8000`.
+
+## Prüfen
+
+```bash
+python3 tools/check.py
+```
+
+Der Befehl prüft ohne Browser, was ohne Browser prüfbar ist: dass `index.html`
+wohlgeformt ist, dass alle IDs und Klassen aus `src/app.js` im HTML existieren,
+dass jede im HTML verwendete Klasse eine CSS-Regel hat und dass keine
+Debug-Reste im Code stehen. Exit-Code 0 heißt: alles gut.
+
+## Aufbau
+
+```text
+index.html        Seite und Markup der Demo
+styles.css        Gestaltung, responsiv, hell und dunkel
+src/app.js        Spiellogik als ES-Modul (Pointer Events für Maus und Touch)
+tools/check.py    statische Prüfung, siehe oben
+```
+
+## Veröffentlichen
+
+Die Seite läuft über GitHub Pages, Quelle ist der Branch `main`, Ordner `/`
+(Wurzel). Ein Push auf `main` löst den Build aus, nach ein bis zwei Minuten ist
+die neue Fassung online:
+
+<https://juergenwiesler-del.github.io/tidy-game/>
+
+Weil die Projektseite unter einem Unterpfad liegt, bleiben alle Pfade in den
+Dateien **relativ** (`styles.css`, `src/app.js`). Absolute Pfade wie
+`/styles.css` würden dort ins Leere zeigen.
 
 ## Mitarbeit
 
