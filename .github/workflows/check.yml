@@ -1,0 +1,39 @@
+name: Prüfung
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Statische Prüfung
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Prüfung ausführen
+        run: python3 tools/check.py
+
+      # Der zweite Schritt prüft den Fehlerfall: check.py muss einen Fehler
+      # finden und mit Exit-Code 1 enden. Sonst ist das Skript wertlos.
+      - name: Fehlerfall prüfen
+        run: |
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src" "$tmp/tools"
+          cp tools/check.py "$tmp/tools/"
+
+          printf '<!doctype html><html><body><p class="rot">x</p><script type="module" src="src/app.js"></script></body></html>\n' > "$tmp/index.html"
+          printf 'body { color: black }\n' > "$tmp/styles.css"
+          : > "$tmp/src/app.js"
+
+          python3 "$tmp/tools/check.py" && code=0 || code=$?
+          if [ "$code" -ne 1 ]; then
+            echo "FEHLER: check.py endet mit $code, erwartet ist 1."
+            exit 1
+          fi
+          echo "OK  check.py meldet den Fehler."
