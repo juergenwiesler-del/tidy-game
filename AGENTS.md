@@ -64,6 +64,12 @@ zu übersetzen. Neue Texte folgen dieser Form sofort.
 
 ## Arbeitsweise
 
+- Frage bei Unklarheiten nach, bevor du arbeitest. Rate nicht.
+- Eine Rückfrage ist nötig, wenn eine Angabe fehlt und das Ergebnis davon
+  abhängt: Ziel, Umfang, Format, Zielgruppe, Werkzeug oder Freigabe.
+- Eine Rückfrage ist nicht nötig, wenn die Antwort im Repository, in der
+  Aufgabe oder über die Werkzeuge zu finden ist. Suche zuerst.
+- Stelle eine Frage pro Entscheidung. Nenne die Optionen und deine Empfehlung.
 - Vorhandene Struktur und Konventionen übernehmen, statt neue Muster zu
   erfinden.
 - Nach Änderungen an der Einrichtung (`.vibe/`, CI, Abhängigkeiten) die
