@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Tidy Game – ein kleines Aufräum-Spiel für Browser auf Desktop und Handy." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Tidy Game</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A7%B9%3C/text%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="head">
+        <h1>Tidy Game</h1>
+        <p class="pitch">Alles an seinen Platz. Ein kleines Aufräum-Spiel für Desktop und Handy.</p>
+        <p class="badge">Baustelle &middot; Phase 0: Grundgerüst</p>
+      </header>
+
+      <section class="board" aria-labelledby="demo-title">
+        <h2 id="demo-title">Sortier-Demo</h2>
+        <p class="hint">Zieh die drei Sachen in die Kiste. Das prüft, ob Ziehen mit Maus und Finger funktioniert.</p>
+
+        <div class="tray" id="tray">
+          <button class="item" type="button" data-id="book" aria-label="Buch aufräumen">📕</button>
+          <button class="item" type="button" data-id="cup" aria-label="Tasse aufräumen">☕</button>
+          <button class="item" type="button" data-id="sock" aria-label="Socke aufräumen">🧦</button>
+        </div>
+
+        <div class="box" id="box" role="group" aria-label="Kiste">
+          <span class="box-label">Kiste</span>
+          <span class="box-count" id="count" aria-live="polite">0 / 3</span>
+        </div>
+
+        <p class="done" id="done" hidden>Aufgeräumt! 🎉</p>
+      </section>
+
+      <footer class="foot">
+        <p>Ohne Build, ohne Abhängigkeiten: reines HTML, CSS und JavaScript (ES-Module).</p>
+      </footer>
+    </main>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
