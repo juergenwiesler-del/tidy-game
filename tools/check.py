@@ -7,6 +7,7 @@ sich ohne Browser prüfen lässt:
 - `index.html` ist wohlgeformt und alle Tags sind geschlossen
 - alle IDs und Klassen, die `src/app.js` sucht, existieren im HTML
 - alle im HTML verwendeten Klassen haben eine CSS-Regel
+- jede lokale Bild- und Dateireferenz existiert
 - das Modul-Script ist eingebunden, keine Debug-Reste im Code
 
 Aufruf: python3 tools/check.py
@@ -87,6 +88,15 @@ def check_css(html_src: str, css_src: str) -> None:
         errors.append(f"CSS: keine Regel für .{missing}")
 
 
+def check_assets(html_src: str) -> None:
+    """Jede lokale Datei aus src= und href= muss im Repo liegen."""
+    for ref in sorted(set(re.findall(r'(?:src|href)="([^"]+)"', html_src))):
+        if ref.startswith(("data:", "http:", "https:", "#", "//")):
+            continue
+        if not (ROOT / ref).exists():
+            errors.append(f"HTML: Datei fehlt: {ref}")
+
+
 def check_misc(html_src: str, css_src: str, js_src: str) -> None:
     if 'type="module" src="src/app.js"' not in html_src:
         errors.append('HTML: <script type="module" src="src/app.js"> fehlt')
@@ -110,6 +120,7 @@ def main() -> int:
     check_html(html_src)
     check_js_against_html(html_src, js_src)
     check_css(html_src, css_src)
+    check_assets(html_src)
     check_misc(html_src, css_src, js_src)
 
     if errors:
@@ -122,6 +133,7 @@ def main() -> int:
     print("OK  index.html wohlgeformt")
     print("OK  IDs und Klassen aus src/app.js existieren im HTML")
     print("OK  alle HTML-Klassen haben eine CSS-Regel")
+    print("OK  alle lokalen Dateireferenzen existieren")
     print("OK  Modul-Script eingebunden, keine Debug-Reste")
     print(f"\nAusgelieferte Größe: {size} Bytes")
     return 0

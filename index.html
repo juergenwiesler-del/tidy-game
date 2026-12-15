@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Tidy Game – ein kleines Aufräum-Spiel für Browser auf Desktop und Handy." />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>Tidy Game – Level 1</title>
     <link rel="stylesheet" href="styles.css" />
     <link
@@ -20,10 +20,10 @@
         <p class="badge">Level 1 &middot; Kleiderschrank</p>
       </header>
 
-      <section class="board" aria-labelledby="level-title">
+      <section class="scene" aria-labelledby="level-title">
         <div class="level-top">
           <h2 id="level-title">Kleiderschrank einräumen</h2>
-          <p class="progress" id="progress" aria-live="polite">0 / 8 einsortiert</p>
+          <p class="progress" id="progress" aria-live="polite">0 / 9 einsortiert</p>
         </div>
         <p class="hint">
           Zieh jede Sache aus einer Kiste in das Fach mit der gleichen Sorte. Ein falsches Fach
@@ -53,20 +53,39 @@
           <div class="crate">
             <p class="crate-label">Kiste 1</p>
             <div class="tray">
-              <button class="item" type="button" data-category="kleidung" aria-label="Kleid einräumen">👗</button>
-              <button class="item" type="button" data-category="schuhe" aria-label="Sneaker einräumen">👟</button>
-              <button class="item" type="button" data-category="taschen" aria-label="Handtasche einräumen">👜</button>
-              <button class="item" type="button" data-category="kleidung" aria-label="Kappe einräumen">🧢</button>
+              <button class="item" type="button" data-category="kleidung" aria-label="Socken einräumen">
+                <img class="item-art" src="assets/items/socken.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="schuhe" aria-label="Turnschuh einräumen">
+                <img class="item-art" src="assets/items/turnschuh.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="taschen" aria-label="Handtasche einräumen">
+                <img class="item-art" src="assets/items/handtasche.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="kleidung" aria-label="Jeans einräumen">
+                <img class="item-art" src="assets/items/jeans.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="spielzeug" aria-label="Teddy einräumen">
+                <img class="item-art" src="assets/items/teddy.png" alt="" draggable="false" />
+              </button>
             </div>
           </div>
 
           <div class="crate">
             <p class="crate-label">Kiste 2</p>
             <div class="tray">
-              <button class="item" type="button" data-category="kleidung" aria-label="T-Shirt einräumen">👕</button>
-              <button class="item" type="button" data-category="schuhe" aria-label="Stiefel einräumen">🥾</button>
-              <button class="item" type="button" data-category="taschen" aria-label="Rucksack einräumen">🎒</button>
-              <button class="item" type="button" data-category="spielzeug" aria-label="Teddy einräumen">🧸</button>
+              <button class="item" type="button" data-category="schuhe" aria-label="Stiefel einräumen">
+                <img class="item-art" src="assets/items/stiefel.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="taschen" aria-label="Rucksack einräumen">
+                <img class="item-art" src="assets/items/rucksack.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="spielzeug" aria-label="Ball einräumen">
+                <img class="item-art" src="assets/items/ball.png" alt="" draggable="false" />
+              </button>
+              <button class="item" type="button" data-category="spielzeug" aria-label="Puzzleteil einräumen">
+                <img class="item-art" src="assets/items/puzzleteil.png" alt="" draggable="false" />
+              </button>
             </div>
           </div>
         </div>
@@ -75,6 +94,10 @@
       </section>
 
       <footer class="foot">
+        <p>
+          Die Gegenstände sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz MIT). Die
+          Herkunft steht in <a href="assets/CREDITS.md">assets/CREDITS.md</a>.
+        </p>
         <p>Ohne Build, ohne Abhängigkeiten: reines HTML, CSS und JavaScript (ES-Module).</p>
       </footer>
     </main>
