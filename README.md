@@ -7,20 +7,25 @@ HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein `node_modules`
 
 ## Level 1
 
-Der Schrank hat vier Fächer: Kleidung, Schuhe, Taschen und Spielzeug. In zwei
-Kisten liegen neun Sachen. Zieh jede Sache in das Fach mit der gleichen Sorte.
-Ein falsches Fach nimmt die Sache nicht an und schüttelt sich kurz. Ein Zähler
-über dem Schrank zeigt den Fortschritt. Sind alle neun Sachen einsortiert,
-meldet das Spiel das Ende des Levels.
+Das Regal hat sechs Fächer. In ein Fach passen drei Sachen. Am Start liegen drei
+Sorten im Regal: Milch, Schokolade und Konserve. Drei Fächer sind leer.
 
-Die Gegenstände sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz
-MIT). Schrank und Kisten sind mit CSS gezeichnet, im gleichen weichen Look:
-helle Glanzkanten, weiche Schatten. Die Herkunft der Bilder steht in
+Tippe ein Fach an und dann ein zweites. Die oberste Sache wandert ins zweite
+Fach, wenn dort Platz ist und oben die gleiche Sorte liegt. Sonst schüttelt sich
+das Fach kurz.
+
+Ein Fach ist fertig, wenn drei gleiche Sachen darin liegen. Es wird grün und
+nimmt nichts mehr an. Sind alle drei Sorten fertig, meldet das Spiel das Ende des
+Levels. Der Zähler über dem Regal zählt die fertigen Sorten. Mit „Neu mischen“
+beginnt das Level von vorn.
+
+Jedes Fach ist ein Knopf. Die Steuerung braucht deshalb nur Klicks oder Tipps.
+Mit der Tastatur geht es auch: Tab bis zu einem Fach, dann Enter oder Leertaste.
+
+Die Sachen sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz MIT).
+Regal und Bühne sind mit CSS gezeichnet, im gleichen weichen Look: helle
+Glanzkanten, weiche Schatten. Die Herkunft der Bilder steht in
 `assets/CREDITS.md`.
-
-Die Steuerung nutzt Pointer Events, also Maus, Stift und Finger. Mit der
-Tastatur geht es auch: Tab bis zu einer Sache, dann Enter oder Leertaste.
-Die Sache springt dann selbst ins richtige Fach.
 
 ## Lokal starten
 
@@ -46,7 +51,7 @@ dass jede im HTML verwendete Klasse eine CSS-Regel hat, dass jede lokale Bild-
 und Dateireferenz existiert und dass keine Debug-Reste im Code stehen.
 Exit-Code 0 heißt: alles gut.
 
-Die Zieh- und Zähl-Logik prüft `check.py` nicht. Dafür braucht es einen Browser.
+Die Sortier-Logik prüft `check.py` nicht. Dafür braucht es einen Browser.
 
 GitHub Actions führt denselben Befehl bei jedem Pull Request und bei jedem Push
 auf `main` aus. Der Workflow steht in `.github/workflows/check.yml`. Ein roter
@@ -57,10 +62,10 @@ Hinweis, keine Sperre.
 ## Aufbau
 
 ```text
-index.html                  Seite und Markup von Level 1
-styles.css                  Gestaltung, responsiv, Knet-Look
-src/app.js                  Spiellogik als ES-Modul (Pointer Events für Maus und Touch)
-assets/items/               neun 3D-Bilder der Gegenstände (256 × 256, transparent)
+index.html                  Seite und Startzustand von Level 1
+styles.css                  Gestaltung, responsiv, heller Holz-Look
+src/app.js                  Sortier-Logik als ES-Modul (Klick und Tastatur)
+assets/items/               drei 3D-Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
 tools/check.py              statische Prüfung, siehe oben
 .github/workflows/check.yml Prüfung in GitHub Actions

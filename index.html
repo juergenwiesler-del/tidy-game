@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Tidy Game – ein kleines Aufräum-Spiel für Browser auf Desktop und Handy." />
+    <meta name="description" content="Tidy Game – ein kleines Sortier-Spiel für Browser auf Desktop und Handy." />
     <meta name="color-scheme" content="light" />
     <title>Tidy Game – Level 1</title>
     <link rel="stylesheet" href="styles.css" />
@@ -16,87 +16,67 @@
     <main class="shell">
       <header class="head">
         <h1>Tidy Game</h1>
-        <p class="pitch">Alles an seinen Platz. Ein kleines Aufräum-Spiel für Desktop und Handy.</p>
-        <p class="badge">Level 1 &middot; Kleiderschrank</p>
+        <p class="pitch">Drei gleiche Sachen pro Fach. Ein kleines Sortier-Spiel für Desktop und Handy.</p>
+        <p class="badge">Level 1 &middot; Vorratsregal</p>
       </header>
 
-      <section class="scene" aria-labelledby="level-title">
-        <div class="level-top">
-          <h2 id="level-title">Kleiderschrank einräumen</h2>
-          <p class="progress" id="progress" aria-live="polite">0 / 9 einsortiert</p>
+      <section class="stage" aria-labelledby="level-title">
+        <div class="stage-top">
+          <h2 id="level-title">Vorratsregal sortieren</h2>
+          <p class="progress" id="progress" aria-live="polite">0 / 3 Sorten sortiert</p>
         </div>
         <p class="hint">
-          Zieh jede Sache aus einer Kiste in das Fach mit der gleichen Sorte. Ein falsches Fach
-          nimmt die Sache nicht an.
+          Tippe ein Fach an und dann ein zweites. In ein Fach passen drei gleiche Sachen.
         </p>
 
-        <div class="closet" aria-label="Schrank mit vier Fächern">
-          <div class="slot" data-category="kleidung">
-            <p class="slot-label">Kleidung</p>
-            <div class="slot-items"></div>
-          </div>
-          <div class="slot" data-category="schuhe">
-            <p class="slot-label">Schuhe</p>
-            <div class="slot-items"></div>
-          </div>
-          <div class="slot" data-category="taschen">
-            <p class="slot-label">Taschen</p>
-            <div class="slot-items"></div>
-          </div>
-          <div class="slot" data-category="spielzeug">
-            <p class="slot-label">Spielzeug</p>
-            <div class="slot-items"></div>
-          </div>
+        <div class="shelf" id="shelf" aria-label="Regal mit sechs Fächern">
+          <button class="bin" type="button" aria-label="Fach 1">
+            <span class="bin-items">
+              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
+              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
+            </span>
+          </button>
+
+          <button class="bin" type="button" aria-label="Fach 2">
+            <span class="bin-items">
+              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
+            </span>
+          </button>
+
+          <button class="bin" type="button" aria-label="Fach 3">
+            <span class="bin-items">
+              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
+              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+            </span>
+          </button>
+
+          <button class="bin" type="button" aria-label="Fach 4">
+            <span class="bin-items"></span>
+          </button>
+
+          <button class="bin" type="button" aria-label="Fach 5">
+            <span class="bin-items"></span>
+          </button>
+
+          <button class="bin" type="button" aria-label="Fach 6">
+            <span class="bin-items"></span>
+          </button>
         </div>
 
-        <div class="crates">
-          <div class="crate">
-            <p class="crate-label">Kiste 1</p>
-            <div class="tray">
-              <button class="item" type="button" data-category="kleidung" aria-label="Socken einräumen">
-                <img class="item-art" src="assets/items/socken.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="schuhe" aria-label="Turnschuh einräumen">
-                <img class="item-art" src="assets/items/turnschuh.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="taschen" aria-label="Handtasche einräumen">
-                <img class="item-art" src="assets/items/handtasche.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="kleidung" aria-label="Jeans einräumen">
-                <img class="item-art" src="assets/items/jeans.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="spielzeug" aria-label="Teddy einräumen">
-                <img class="item-art" src="assets/items/teddy.png" alt="" draggable="false" />
-              </button>
-            </div>
-          </div>
-
-          <div class="crate">
-            <p class="crate-label">Kiste 2</p>
-            <div class="tray">
-              <button class="item" type="button" data-category="schuhe" aria-label="Stiefel einräumen">
-                <img class="item-art" src="assets/items/stiefel.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="taschen" aria-label="Rucksack einräumen">
-                <img class="item-art" src="assets/items/rucksack.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="spielzeug" aria-label="Ball einräumen">
-                <img class="item-art" src="assets/items/ball.png" alt="" draggable="false" />
-              </button>
-              <button class="item" type="button" data-category="spielzeug" aria-label="Puzzleteil einräumen">
-                <img class="item-art" src="assets/items/puzzleteil.png" alt="" draggable="false" />
-              </button>
-            </div>
-          </div>
+        <div class="stage-foot">
+          <button class="reset" id="reset" type="button">Neu mischen</button>
+          <p class="done" id="done" hidden>Fertig! Jede Sorte hat ein eigenes Fach.</p>
         </div>
-
-        <p class="done" id="done" hidden>Level 1 geschafft. Alles ist an seinem Platz.</p>
       </section>
 
       <footer class="foot">
         <p>
-          Die Gegenstände sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz MIT). Die
-          Herkunft steht in <a href="assets/CREDITS.md">assets/CREDITS.md</a>.
+          Die Sachen sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz MIT). Die Herkunft
+          steht in <a href="assets/CREDITS.md">assets/CREDITS.md</a>.
         </p>
       </footer>
     </main>

@@ -1,23 +1,22 @@
 /* Tidy Game — Level 1. Kein Framework, keine Abhängigkeiten.
 
-   Alles ist im Knet-Look gezeichnet: weiche Kanten, helle Glanzkanten oben,
-   weiche Schatten unten. Die Gegenstaende sind 3D-Bilder aus assets/items/. */
+   Helles Holzregal: warmer Rahmen, helle Fächer, weiche Schatten.
+   Ein Fach nimmt drei gleiche Sachen auf. Die Sachen sind 3D-Bilder. */
 
 :root {
-  --ink: #4a3126;
-  --wall-top: #fce3ee;
-  --wall-bottom: #f5c4d9;
-  --cream-top: #fff8ee;
-  --cream: #f4dfc6;
-  --cream-deep: #dfb995;
-  --niche-top: #fffcf6;
-  --niche-bottom: #f2dfc9;
-  --box-top: #f9ce93;
-  --box: #e2a463;
-  --box-deep: #c07f45;
-  --accent: #e05c8a;
+  --ink: #4a3527;
+  --ink-soft: #8a6a52;
+  --wall-top: #fdf7ec;
+  --wall-bottom: #eee0cd;
+  --wood-light: #e9cba1;
+  --wood: #d0a06c;
+  --wood-dark: #a97a45;
+  --bin-top: #faf0e0;
+  --bin-bottom: #ecdbc0;
+  --accent: #d97a2b;
   --accent-ink: #ffffff;
-  --radius: 26px;
+  --good: #4d9668;
+  --radius: 22px;
 }
 
 * {
@@ -33,10 +32,9 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Tapete: weiche Punkte auf rosa Grund, unten dunkler */
+  /* Helle Wand: warmes Creme, oben heller */
   background:
-    radial-gradient(circle at 11px 11px, rgb(255 255 255 / 30%) 3.5px, transparent 4.5px) 0 0 / 32px 32px,
-    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 55%) 0%, transparent 60%),
+    radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 70%) 0%, transparent 60%),
     linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bottom) 100%);
   background-attachment: fixed;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
@@ -45,7 +43,7 @@ body {
 }
 
 .shell {
-  max-width: 46rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 1.6rem 1.1rem 2rem;
   display: flex;
@@ -57,62 +55,48 @@ body {
   margin: 0;
   font-size: clamp(1.7rem, 6vw, 2.4rem);
   letter-spacing: -0.02em;
-  color: #93405f;
-  text-shadow: 0 2px 0 rgb(255 255 255 / 70%);
+  color: #7a4a24;
+  text-shadow: 0 2px 0 rgb(255 255 255 / 80%);
 }
 
 .pitch {
   margin: 0.35rem 0 0.7rem;
-  color: #8f5c72;
+  color: #8a6a52;
   text-wrap: balance;
 }
 
 .badge {
   display: inline-block;
   margin: 0;
-  padding: 0.36rem 0.8rem;
+  padding: 0.34rem 0.8rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #fbe3ee 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f5e7d2 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -2px 3px rgb(200 130 160 / 30%),
-    0 3px 6px rgb(150 80 110 / 22%);
+    inset 0 -2px 3px rgb(170 130 90 / 25%),
+    0 3px 6px rgb(140 100 60 / 18%);
   font-size: 0.8rem;
   font-weight: 700;
-  color: #93405f;
+  color: #7a4a24;
 }
 
-/* Der Schrank: helle Knete mit Glanzkante oben und weichem Schatten unten */
-.scene {
+/* Die Bühne: heller Kasten um Regal und Fußzeile */
+.stage {
   position: relative;
-  padding: 1rem 1rem 1.15rem;
+  padding: 1rem 1rem 1.1rem;
   border-radius: var(--radius);
-  background: linear-gradient(168deg, var(--cream-top) 0%, var(--cream) 52%, var(--cream-deep) 100%);
+  background: linear-gradient(168deg, #fffefa 0%, #fbf3e6 55%, #f2e6d3 100%);
   box-shadow:
     inset 0 3px 0 rgb(255 255 255 / 90%),
-    inset 3px 0 6px rgb(255 255 255 / 45%),
-    inset -4px 0 10px rgb(160 115 75 / 16%),
-    inset 0 -12px 22px rgb(160 110 70 / 22%),
-    0 18px 30px -12px rgb(120 60 80 / 45%),
-    0 4px 8px rgb(120 60 80 / 18%);
+    inset 0 -10px 20px rgb(170 130 90 / 14%),
+    0 16px 28px -12px rgb(110 75 45 / 35%),
+    0 4px 8px rgb(110 75 45 / 12%);
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  overflow: hidden;
+  gap: 0.8rem;
 }
 
-/* Glanzstreifen auf der Schrankoberseite */
-.scene::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 42%;
-  background: radial-gradient(90% 120% at 22% 0%, rgb(255 255 255 / 55%) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.level-top {
-  position: relative;
+.stage-top {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -120,11 +104,10 @@ body {
   flex-wrap: wrap;
 }
 
-.scene h2 {
+.stage h2 {
   margin: 0;
   font-size: 1.05rem;
-  color: #5d3623;
-  text-shadow: 0 1px 0 rgb(255 255 255 / 65%);
+  color: #5c3a1d;
 }
 
 .progress {
@@ -134,187 +117,173 @@ body {
   font-size: 0.82rem;
   padding: 0.28rem 0.7rem;
   border-radius: 999px;
-  background: linear-gradient(180deg, #fff7e6 0%, #f6e2c4 100%);
-  color: #86522a;
+  background: linear-gradient(180deg, #fff9ec 0%, #f2e3c8 100%);
+  color: #83552a;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    inset 0 -2px 3px rgb(180 130 80 / 30%),
-    0 2px 5px rgb(140 90 55 / 22%);
+    inset 0 -2px 3px rgb(180 140 90 / 28%),
+    0 2px 5px rgb(140 100 60 / 18%);
 }
 
 .hint {
-  position: relative;
-  margin: -0.45rem 0 0;
+  margin: -0.35rem 0 0;
   font-size: 0.85rem;
-  color: #6b4530;
+  color: #75563c;
 }
 
-/* Innenraum des Schranks: vertieft, mit Schatten an der Oberkante */
-.closet {
-  position: relative;
+/* Das Regal: Holzrahmen mit Raster aus Fächern */
+.shelf {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.65rem;
-  padding: 0.7rem;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #cda67f 0%, #b98d66 55%, #a97c57 100%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 20px;
+  background:
+    repeating-linear-gradient(90deg, rgb(120 80 40 / 7%) 0 5px, transparent 5px 13px),
+    linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 45%, var(--wood-dark) 100%);
   box-shadow:
-    inset 0 9px 16px rgb(90 55 30 / 42%),
-    inset 0 -3px 0 rgb(255 255 255 / 35%),
-    inset 0 0 0 1px rgb(120 80 50 / 25%),
-    0 1px 0 rgb(255 255 255 / 60%);
+    inset 0 2px 0 rgb(255 255 255 / 55%),
+    inset 0 -3px 0 rgb(110 70 35 / 30%),
+    0 10px 18px -8px rgb(110 75 45 / 45%);
 }
 
-/* Ein Fach: helle Nische mit weichem Schatten oben */
-.slot {
+/* Ein Fach: helle Nische, unten die Regalkante */
+.bin {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  min-height: 6.2rem;
-  padding: 0.5rem 0.55rem 0.65rem;
-  border-radius: 14px;
-  background: linear-gradient(180deg, var(--niche-top) 0%, var(--niche-bottom) 100%);
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  min-height: 5.6rem;
+  padding: 0.4rem 0.4rem 0.55rem;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--bin-top) 0%, var(--bin-bottom) 100%);
   box-shadow:
-    inset 0 6px 12px rgb(150 105 65 / 22%),
-    inset 0 -5px 0 rgb(255 255 255 / 85%),
-    0 2px 4px rgb(120 80 50 / 22%);
+    inset 0 7px 10px rgb(150 110 65 / 26%),
+    inset 0 -4px 0 rgb(255 255 255 / 85%),
+    0 1px 0 rgb(255 255 255 / 70%);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     box-shadow 150ms ease,
-    transform 150ms ease;
+    transform 150ms ease,
+    background 150ms ease;
 }
 
-.slot.hot {
-  transform: translateY(-2px);
-  box-shadow:
-    0 0 0 3px var(--accent),
-    0 0 22px 4px rgb(224 92 138 / 45%),
-    0 8px 16px rgb(120 60 80 / 25%);
-}
-
-.slot.nope {
-  box-shadow:
-    0 0 0 3px #cf3b46,
-    0 0 18px 2px rgb(207 59 70 / 40%),
-    inset 0 6px 12px rgb(150 105 65 / 22%);
-  animation: nope 300ms ease;
-}
-
-.slot-label {
-  position: relative;
-  margin: 0;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #ad8460;
-}
-
-.slot-items {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.25rem;
-  min-height: 3.6rem;
-}
-
-/* Kisten: Knete-Pappe mit Glanzkante und weichem Standschatten */
-.crates {
-  position: relative;
+/* Drei Plaetze pro Fach: die Sachen stehen von links nach rechts */
+.bin-items {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 0.8rem;
-}
-
-.crate {
-  padding: 0.5rem 0.65rem 0.7rem;
-  border-radius: 16px 16px 20px 20px;
-  background: linear-gradient(172deg, var(--box-top) 0%, var(--box) 55%, var(--box-deep) 100%);
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 80%),
-    inset 3px 0 6px rgb(255 255 255 / 30%),
-    inset 0 -8px 16px rgb(130 80 35 / 35%),
-    0 10px 16px -6px rgb(120 70 40 / 45%),
-    0 2px 4px rgb(120 70 40 / 25%);
-}
-
-.crate-label {
-  margin: 0 0 0.35rem;
-  font-size: 0.64rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7d4c1e;
-  text-shadow: 0 1px 0 rgb(255 255 255 / 45%);
-}
-
-.tray {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  align-items: center;
-  min-height: 4.8rem;
-}
-
-/* Ein Gegenstand: 3D-Bild mit weichem Kontaktschatten */
-.item {
-  width: 4.4rem;
-  height: 4.4rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: grab;
-  touch-action: none; /* Ziehen statt Scrollen auf dem Touchscreen */
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 140ms ease;
-}
-
-.item-art {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  justify-items: center;
+  gap: 0.15rem;
   width: 100%;
-  height: 100%;
+}
+
+.piece {
+  width: 100%;
+  max-width: 3.6rem;
+  height: auto;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 5px 5px rgb(90 55 35 / 32%));
+  filter: drop-shadow(0 4px 4px rgb(90 60 30 / 30%));
   pointer-events: none;
   -webkit-user-drag: none;
-  transition: filter 140ms ease;
 }
 
-@media (hover: hover) {
-  .item:hover {
-    transform: translateY(-2px);
-  }
-
-  .item:hover .item-art {
-    filter: drop-shadow(0 8px 8px rgb(90 55 35 / 34%));
-  }
+/* Ausgewähltes Fach: Rahmen in Akzentfarbe */
+.bin.selected {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #fff6e4 0%, #f6e3c2 100%);
+  box-shadow:
+    inset 0 7px 10px rgb(150 110 65 / 20%),
+    0 0 0 3px var(--accent),
+    0 8px 16px -4px rgb(180 110 40 / 45%);
 }
 
-/* Im Fach liegen die Sachen kleiner */
-.slot-items .item {
-  width: 3.2rem;
-  height: 3.2rem;
-}
-
-.item[data-sorted="true"] {
+/* Fertiges Fach: drei gleiche Sachen, grün markiert */
+.bin.complete {
+  background: linear-gradient(180deg, #eef7ea 0%, #d9efd9 100%);
+  box-shadow:
+    inset 0 7px 10px rgb(70 120 85 / 18%),
+    inset 0 0 0 2px rgb(77 150 104 / 45%),
+    0 1px 0 rgb(255 255 255 / 70%);
   cursor: default;
 }
 
-.item:focus-visible {
+/* Abgewiesen: kurzes Schütteln */
+.bin.nope {
+  animation: nope 300ms ease;
+  box-shadow:
+    inset 0 7px 10px rgb(150 110 65 / 26%),
+    0 0 0 3px #c25443;
+}
+
+.bin:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
+}
+
+.stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+}
+
+.reset {
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f0e0c6 100%);
+  color: #7a4a24;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 3px rgb(170 130 90 / 28%),
+    0 3px 6px rgb(140 100 60 / 20%);
+  transition: transform 140ms ease;
+}
+
+.reset:hover {
+  transform: translateY(-1px);
+}
+
+.reset:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.done {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
   border-radius: 14px;
+  background: linear-gradient(180deg, #6bb287 0%, var(--good) 60%, #3d7c54 100%);
+  color: var(--accent-ink);
+  font-weight: 800;
+  text-align: center;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 40%),
+    inset 0 -5px 10px rgb(30 80 50 / 35%),
+    0 8px 14px -6px rgb(60 120 85 / 50%);
 }
 
-.item.dragging {
-  cursor: grabbing;
-  z-index: 2;
-  /* Kein Uebergang: sonst laeuft der Gegenstand dem Finger nach. */
-  transition: none;
+.foot {
+  color: #8a6a52;
+  font-size: 0.78rem;
 }
 
-.item.dragging .item-art {
-  filter: drop-shadow(0 14px 12px rgb(90 55 35 / 42%));
+.foot p {
+  margin: 0;
+}
+
+.foot a {
+  color: #7a4a24;
 }
 
 @keyframes nope {
@@ -330,33 +299,6 @@ body {
   }
 }
 
-.done {
-  margin: 0;
-  padding: 0.75rem 0.9rem;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ef7ba3 0%, var(--accent) 60%, #c8436f 100%);
-  color: var(--accent-ink);
-  font-weight: 800;
-  text-align: center;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 45%),
-    inset 0 -6px 12px rgb(140 30 70 / 35%),
-    0 10px 16px -6px rgb(180 60 110 / 55%);
-}
-
-.foot {
-  color: #8f5c72;
-  font-size: 0.78rem;
-}
-
-.foot p {
-  margin: 0 0 0.25rem;
-}
-
-.foot a {
-  color: #93405f;
-}
-
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -364,9 +306,13 @@ body {
   }
 }
 
-@media (min-width: 34rem) {
-  .closet {
-    grid-template-columns: repeat(4, 1fr);
+@media (min-width: 30rem) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .piece {
+    max-width: 3.8rem;
   }
 
   .shell {
