@@ -46,3 +46,15 @@ Regeln für KI-Agenten (Mistral Vibe und andere) in diesem Repository.
   `README.md` mitziehen, damit die Befehle dort stimmen.
 - Wenn eine Anweisung nicht ausführbar ist (fehlende Zugänge, fehlende
   Werkzeuge), das offen sagen statt es zu umgehen.
+
+## Wissen: OKF
+
+- Projektwissen liegt im Bundle `knowledge/`. Das Format ist OKF (Open
+  Knowledge Format, Version 0.3).
+- Jede Datei ist ein Konzept und beginnt mit einer Frontmatter. Das Feld `type`
+  ist Pflicht.
+- `knowledge/index.md` listet die Konzepte. Ein neues Konzept trägt sich dort
+  ein.
+- `knowledge/log.md` ist die Chronik. Jede Änderung bekommt einen Eintrag mit
+  ISO-Datum. Das neueste Datum steht oben.
+- `python3 tools/okf_check.py` prüft das Bundle.
