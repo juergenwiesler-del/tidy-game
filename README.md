@@ -33,7 +33,8 @@ Debug-Reste im Code stehen. Exit-Code 0 heißt: alles gut.
 GitHub Actions führt denselben Befehl bei jedem Pull Request und bei jedem Push
 auf `main` aus. Der Workflow steht in `.github/workflows/check.yml`. Ein roter
 Lauf stoppt den Merge nur, wenn `main` geschützt ist und den Check als Pflicht
-verlangt. Ohne diesen Schutz ist der rote Haken nur ein Hinweis.
+verlangt. `main` ist derzeit nicht geschützt, ein roter Lauf ist also ein
+Hinweis, keine Sperre.
 
 ## Aufbau
 
