@@ -1,16 +1,17 @@
-// Tidy Game — Grundgerüst.
+// Tidy Game — Level 1: Kleiderschrank einräumen.
 // Reines JavaScript als ES-Modul: kein Build, keine Abhängigkeiten.
-// Die Demo prüft die Eingabe (Pointer Events = Maus, Stift und Finger).
+// Der Spieler zieht Gegenstände aus den Kisten in das Fach der gleichen Sorte.
 
-const tray = document.querySelector('#tray');
-const box = document.querySelector('#box');
-const countEl = document.querySelector('#count');
+const progressEl = document.querySelector('#progress');
 const doneEl = document.querySelector('#done');
 
+const slots = Array.from(document.querySelectorAll('.slot'));
 const items = Array.from(document.querySelectorAll('.item'));
+
+/** Anzahl aller Gegenstände im Level. */
 const total = items.length;
 
-/** Wie viele Gegenstände schon in der Kiste liegen. */
+/** Wie viele Gegenstände schon im richtigen Fach liegen. */
 let sorted = 0;
 
 /** Ein Ziehen beginnt erst nach ein paar Pixeln — ein Tippen soll nichts auslösen. */
@@ -21,13 +22,33 @@ const DRAG_THRESHOLD = 6;
  * @param {HTMLButtonElement} item
  */
 function makeDraggable(item) {
-  /** @type {{id: number, x: number, y: number, dx: number, dy: number, moved: boolean} | null} */
+  /**
+   * @type {{
+   *   id: number,
+   *   x: number,
+   *   y: number,
+   *   dx: number,
+   *   dy: number,
+   *   center: {x: number, y: number},
+   *   moved: boolean
+   * } | null}
+   */
   let drag = null;
 
   item.addEventListener('pointerdown', (event) => {
+    if (item.dataset.sorted === 'true') return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      dx: 0,
+      dy: 0,
+      // Die Mitte beim Greifen. Sie wandert mit dem Zeiger, nicht mit der Optik.
+      center: centerOf(item),
+      moved: false,
+    };
 
     // Der Gegenstand bekommt alle weiteren Pointer-Events, auch außerhalb seiner Fläche.
     item.setPointerCapture(event.pointerId);
@@ -46,18 +67,24 @@ function makeDraggable(item) {
     }
 
     item.style.transform = `translate(${drag.dx}px, ${drag.dy}px) scale(1.12) rotate(-2deg)`;
-    box.classList.toggle('hot', isOverBox(item));
+    markHotSlot(pointOf(drag), item.dataset.category);
   });
 
   item.addEventListener('pointerup', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
 
     const { moved } = drag;
-    const hit = isOverBox(item);
+    const target = slotUnder(pointOf(drag));
     resetDrag(item);
     drag = null;
 
-    if (moved && hit) sortItem(item);
+    if (!moved || !target) return;
+
+    if (target.dataset.category === item.dataset.category) {
+      place(item, target);
+    } else {
+      refuse(target);
+    }
   });
 
   item.addEventListener('pointercancel', () => {
@@ -65,10 +92,11 @@ function makeDraggable(item) {
     drag = null;
   });
 
-  // Tastatur: Enter oder Leertaste räumt den Gegenstand weg.
+  // Tastatur: Enter oder Leertaste legt den Gegenstand ins richtige Fach.
   // Bei Maus und Finger ist event.detail > 0 — dort entscheidet das Ziehen.
   item.addEventListener('click', (event) => {
-    if (event.detail === 0) sortItem(item);
+    if (event.detail !== 0) return;
+    place(item, slotFor(item));
   });
 }
 
@@ -79,7 +107,7 @@ function makeDraggable(item) {
 function resetDrag(item) {
   item.classList.remove('dragging');
   item.style.transform = '';
-  box.classList.remove('hot');
+  slots.forEach((slot) => slot.classList.remove('hot'));
 }
 
 /**
@@ -93,32 +121,75 @@ function centerOf(item) {
 }
 
 /**
- * Liegt der Gegenstand über der Kiste?
- * @param {HTMLElement} item
+ * Geplante Mitte des Gegenstands während eines Zugs.
+ * @param {{center: {x: number, y: number}, dx: number, dy: number}} drag
  */
-function isOverBox(item) {
-  const { x, y } = centerOf(item);
-  const rect = box.getBoundingClientRect();
-  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+function pointOf(drag) {
+  return { x: drag.center.x + drag.dx, y: drag.center.y + drag.dy };
 }
 
 /**
- * Gegenstand landet in der Kiste.
- * @param {HTMLButtonElement} item
+ * Fach unter der geplanten Mitte, oder null.
+ * @param {{x: number, y: number}} point
+ * @returns {HTMLElement | null}
  */
-function sortItem(item) {
-  if (item.dataset.sorted === 'true') return;
+function slotUnder(point) {
+  return (
+    slots.find((slot) => {
+      const rect = slot.getBoundingClientRect();
+      return point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom;
+    }) ?? null
+  );
+}
+
+/**
+ * Fach, das zur Sorte des Gegenstands gehört.
+ * @param {HTMLElement} item
+ * @returns {HTMLElement | null}
+ */
+function slotFor(item) {
+  return slots.find((slot) => slot.dataset.category === item.dataset.category) ?? null;
+}
+
+/**
+ * Hebt das Fach hervor, das die gezogene Sache aufnimmt.
+ * @param {{x: number, y: number}} point
+ * @param {string | undefined} category
+ */
+function markHotSlot(point, category) {
+  const target = slotUnder(point);
+  const fits = target !== null && target.dataset.category === category;
+  slots.forEach((slot) => slot.classList.toggle('hot', fits && slot === target));
+}
+
+/**
+ * Zeigt am falschen Fach kurz eine Abweisung.
+ * @param {HTMLElement} slot
+ */
+function refuse(slot) {
+  slot.classList.remove('nope');
+  // Ein Neustart der Animation braucht einen Layout-Schritt dazwischen.
+  void slot.offsetWidth;
+  slot.classList.add('nope');
+  setTimeout(() => slot.classList.remove('nope'), 320);
+}
+
+/**
+ * Legt den Gegenstand ins Fach und zählt den Fortschritt.
+ * @param {HTMLButtonElement} item
+ * @param {HTMLElement | null} slot
+ */
+function place(item, slot) {
+  if (!slot || item.dataset.sorted === 'true') return;
+
   item.dataset.sorted = 'true';
-  item.remove();
+  slot.querySelector('.slot-items').append(item);
 
   sorted += 1;
-  countEl.textContent = `${sorted} / ${total}`;
+  progressEl.textContent = `${sorted} / ${total} einsortiert`;
 
-  if (sorted === total) {
-    doneEl.hidden = false;
-    tray.hidden = true;
-  }
+  if (sorted === total) doneEl.hidden = false;
 }
 
 items.forEach(makeDraggable);
-countEl.textContent = `${sorted} / ${total}`;
+progressEl.textContent = `${sorted} / ${total} einsortiert`;

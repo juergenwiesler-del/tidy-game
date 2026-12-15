@@ -87,9 +87,25 @@ body {
   gap: 1rem;
 }
 
+.level-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+
 .board h2 {
   margin: 0;
   font-size: 1.05rem;
+}
+
+.progress {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--accent);
 }
 
 .hint {
@@ -98,32 +114,99 @@ body {
   font-size: 0.88rem;
 }
 
-/* Ablage für die Gegenstände */
-.tray {
+/* Schrank mit Fächern */
+.closet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.slot {
   display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  min-height: 4.5rem;
-  padding: 0.75rem;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 6.5rem;
+  padding: 0.5rem;
   border: 1px dashed var(--line);
   border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.slot.hot {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.slot.nope {
+  border-color: #c0392b;
+  animation: nope 300ms ease;
+}
+
+.slot-label {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.slot-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.4rem;
+}
+
+/* Kisten mit den Gegenständen */
+.crates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.crate {
+  padding: 0.6rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+}
+
+.crate-label {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   align-items: center;
+  min-height: 4.25rem;
 }
 
 .item {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 3.25rem;
+  height: 3.25rem;
   padding: 0;
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   line-height: 1;
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
   cursor: grab;
   touch-action: none; /* Ziehen statt Scrollen auf dem Touchscreen */
   user-select: none;
   -webkit-user-drag: none;
-  transition: transform 120ms ease, opacity 120ms ease;
+  transition: opacity 120ms ease;
+}
+
+.item[data-sorted="true"] {
+  cursor: default;
 }
 
 .item:focus-visible {
@@ -133,43 +216,21 @@ body {
 
 .item.dragging {
   cursor: grabbing;
-  transform: scale(1.12) rotate(-2deg);
   opacity: 0.9;
   z-index: 1;
 }
 
-/* Ziel */
-.box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 7rem;
-  border: 2px dashed var(--line);
-  border-radius: var(--radius);
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent 0 10px,
-    rgb(47 125 93 / 4%) 10px 20px
-  );
-  transition: border-color 120ms ease, background-color 120ms ease;
-}
-
-.box.hot {
-  border-color: var(--accent);
-  background-color: rgb(47 125 93 / 8%);
-}
-
-.box-label {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.box-count {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  color: var(--accent);
+@keyframes nope {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
 
 .done {
@@ -194,6 +255,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 

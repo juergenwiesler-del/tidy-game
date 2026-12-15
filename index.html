@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Tidy Game – ein kleines Aufräum-Spiel für Browser auf Desktop und Handy." />
     <meta name="color-scheme" content="light dark" />
-    <title>Tidy Game</title>
+    <title>Tidy Game – Level 1</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       rel="icon"
@@ -17,25 +17,61 @@
       <header class="head">
         <h1>Tidy Game</h1>
         <p class="pitch">Alles an seinen Platz. Ein kleines Aufräum-Spiel für Desktop und Handy.</p>
-        <p class="badge">Baustelle &middot; Phase 0: Grundgerüst</p>
+        <p class="badge">Level 1 &middot; Kleiderschrank</p>
       </header>
 
-      <section class="board" aria-labelledby="demo-title">
-        <h2 id="demo-title">Sortier-Demo</h2>
-        <p class="hint">Zieh die drei Sachen in die Kiste. Das prüft, ob Ziehen mit Maus und Finger funktioniert.</p>
+      <section class="board" aria-labelledby="level-title">
+        <div class="level-top">
+          <h2 id="level-title">Kleiderschrank einräumen</h2>
+          <p class="progress" id="progress" aria-live="polite">0 / 8 einsortiert</p>
+        </div>
+        <p class="hint">
+          Zieh jede Sache aus einer Kiste in das Fach mit der gleichen Sorte. Ein falsches Fach
+          nimmt die Sache nicht an.
+        </p>
 
-        <div class="tray" id="tray">
-          <button class="item" type="button" data-id="book" aria-label="Buch aufräumen">📕</button>
-          <button class="item" type="button" data-id="cup" aria-label="Tasse aufräumen">☕</button>
-          <button class="item" type="button" data-id="sock" aria-label="Socke aufräumen">🧦</button>
+        <div class="closet" id="closet" aria-label="Schrank mit vier Fächern">
+          <div class="slot" data-category="kleidung">
+            <p class="slot-label">Kleidung</p>
+            <div class="slot-items"></div>
+          </div>
+          <div class="slot" data-category="schuhe">
+            <p class="slot-label">Schuhe</p>
+            <div class="slot-items"></div>
+          </div>
+          <div class="slot" data-category="taschen">
+            <p class="slot-label">Taschen</p>
+            <div class="slot-items"></div>
+          </div>
+          <div class="slot" data-category="spielzeug">
+            <p class="slot-label">Spielzeug</p>
+            <div class="slot-items"></div>
+          </div>
         </div>
 
-        <div class="box" id="box" role="group" aria-label="Kiste">
-          <span class="box-label">Kiste</span>
-          <span class="box-count" id="count" aria-live="polite">0 / 3</span>
+        <div class="crates">
+          <div class="crate">
+            <p class="crate-label">Kiste 1</p>
+            <div class="tray">
+              <button class="item" type="button" data-category="kleidung" aria-label="Kleid einräumen">👗</button>
+              <button class="item" type="button" data-category="schuhe" aria-label="Sneaker einräumen">👟</button>
+              <button class="item" type="button" data-category="taschen" aria-label="Handtasche einräumen">👜</button>
+              <button class="item" type="button" data-category="kleidung" aria-label="Kappe einräumen">🧢</button>
+            </div>
+          </div>
+
+          <div class="crate">
+            <p class="crate-label">Kiste 2</p>
+            <div class="tray">
+              <button class="item" type="button" data-category="kleidung" aria-label="T-Shirt einräumen">👕</button>
+              <button class="item" type="button" data-category="schuhe" aria-label="Stiefel einräumen">🥾</button>
+              <button class="item" type="button" data-category="taschen" aria-label="Rucksack einräumen">🎒</button>
+              <button class="item" type="button" data-category="spielzeug" aria-label="Teddy einräumen">🧸</button>
+            </div>
+          </div>
         </div>
 
-        <p class="done" id="done" hidden>Aufgeräumt! 🎉</p>
+        <p class="done" id="done" hidden>Level 1 geschafft. Alles ist an seinem Platz.</p>
       </section>
 
       <footer class="foot">

@@ -2,10 +2,20 @@
 
 Ein Aufräum-Spiel im Browser — gedacht für Desktop und Handy.
 
-Stand: **Phase 0**, das Grundgerüst steht. Die Seite ist bewusst ohne Build
-gebaut: reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten,
-kein `node_modules`. Was auf der Seite zu sehen ist, ist noch keine Spielmechanik,
-sondern eine Sortier-Demo: Sie prüft, ob Ziehen mit Maus und Finger funktioniert.
+Stand: **Level 1 ist spielbar**. Die Seite ist bewusst ohne Build gebaut: reines
+HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein `node_modules`.
+
+## Level 1
+
+Der Schrank hat vier Fächer: Kleidung, Schuhe, Taschen und Spielzeug. In zwei
+Kisten liegen acht Sachen. Zieh jede Sache in das Fach mit der gleichen Sorte.
+Ein falsches Fach nimmt die Sache nicht an und schüttelt sich kurz. Ein Zähler
+über dem Schrank zeigt den Fortschritt. Sind alle acht Sachen einsortiert,
+meldet das Spiel das Ende des Levels.
+
+Die Steuerung nutzt Pointer Events, also Maus, Stift und Finger. Mit der
+Tastatur geht es auch: Tab bis zu einer Sache, dann Enter oder Leertaste.
+Die Sache springt dann selbst ins richtige Fach.
 
 ## Lokal starten
 
@@ -30,6 +40,8 @@ wohlgeformt ist, dass alle IDs und Klassen aus `src/app.js` im HTML existieren,
 dass jede im HTML verwendete Klasse eine CSS-Regel hat und dass keine
 Debug-Reste im Code stehen. Exit-Code 0 heißt: alles gut.
 
+Die Zieh- und Zähl-Logik prüft `check.py` nicht. Dafür braucht es einen Browser.
+
 GitHub Actions führt denselben Befehl bei jedem Pull Request und bei jedem Push
 auf `main` aus. Der Workflow steht in `.github/workflows/check.yml`. Ein roter
 Lauf stoppt den Merge nur, wenn `main` geschützt ist und den Check als Pflicht
@@ -39,7 +51,7 @@ Hinweis, keine Sperre.
 ## Aufbau
 
 ```text
-index.html                  Seite und Markup der Demo
+index.html                  Seite und Markup von Level 1
 styles.css                  Gestaltung, responsiv, hell und dunkel
 src/app.js                  Spiellogik als ES-Modul (Pointer Events für Maus und Touch)
 tools/check.py              statische Prüfung, siehe oben
