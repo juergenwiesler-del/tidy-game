@@ -8,13 +8,17 @@
    git switch -c feat/meine-änderung
    ```
 2. Änderung committen (siehe Commit-Regeln unten).
-3. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
+3. Vorprüfung: ein zweiter Agent liest den Diff gegen `main` und prüft KISS,
+   DRY und YAGNI. Jeder Fund wird behoben, ein abgelehnter Fund gehört mit
+   Begründung in die Beschreibung. Ohne zweiten Agenten prüft der Agent den
+   Diff selbst und sagt es.
+4. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash
    git push -u origin feat/meine-änderung
-   gh pr create --base main --fill
+   gh pr create --base main --title "<Kurzfassung>" --body "<Was, Warum, Wie geprüft>"
    ```
-4. Der PR wird nach Review gemergt — nicht vom Autor bzw. der Autorin selbst
-   und nicht von einem Agenten.
+5. Der Pull Request wird nach Review gemergt — nicht vom Autor bzw. der
+   Autorin selbst und nicht von einem Agenten.
 
 `main` bleibt immer lauffähig. Was nicht fertig ist, gehört auf einen Branch.
 
