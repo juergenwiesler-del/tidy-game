@@ -1,78 +1,55 @@
 # AGENTS.md
 
-Regeln für KI-Agenten (Mistral Vibe und andere) in diesem Repository.
+Regeln für KI-Agenten in diesem Repository.
 
-## Sprache: ASD-STE100
+## Sprache
 
-Für alle Texte in diesem Repository gilt **ASD-STE100** (Simplified Technical
-English, aktuelles Issue 9). Das betrifft Code-Kommentare, Commit-Nachrichten,
-`README.md`, die Dokumentation und Antworten an die Nutzerin oder den Nutzer.
-Die wichtigsten Regeln in Kurzform:
+Nutze **ASD-STE100** (Simplified Technical English, Issue 9) für alle Texte:
+Code-Kommentare, Commits, Dokumentation und Antworten. Die wichtigsten Regeln:
 
-- Ein Satz enthält höchstens 20 Wörter in einer Anweisung und höchstens 25
-  Wörter in einer Beschreibung.
-- Ein Satz enthält einen Gedanken. Eine Anweisung ist ein Satz.
-- Schreibe aktiv, nicht passiv. Nutze den Imperativ für Anweisungen.
-- Nutze die einfache Gegenwart. Vermeide Verlaufsform, Perfekt und
-  `würde`-Konstruktionen.
-- Nutze ein Wort für eine Sache. Nutze keine Synonyme für denselben Begriff.
-- Schreibe Verben statt Hauptwörter: `prüfen` statt `eine Prüfung durchführen`.
-- Schreibe den Artikel: `das Feld`, nicht `Feld`.
-- Vermeide Umgangssprache, Bilder, Metaphern und Jargon.
-- Ein Absatz in einer Anweisung enthält höchstens sechs Sätze.
-- Erkläre einen Fachbegriff beim ersten Gebrauch. Nutze ihn dann immer gleich.
+- Ein Satz hat einen Gedanken und höchstens 25 Wörter.
+- Schreibe aktiv. Nutze den Imperativ für Anweisungen.
+- Nutze ein Wort für eine Sache.
+- Erkläre einen Fachbegriff beim ersten Gebrauch.
 
-Das Wörterbuch von ASD-STE100 ist englisch. Für deutsche Texte gelten die
-Regeln sinngemäß: Halte `ein Wort für eine Sache` ein, statt Wörter wörtlich
-zu übersetzen. Neue Texte folgen dieser Form sofort.
+Für deutsche Texte gelten die Regeln sinngemäß.
 
-## Git-Ablauf: immer Branch + Pull Request
+## Git-Ablauf
 
-- **`main` ist geschützt.** Nie direkt auf `main` committen oder pushen.
-- Für jede Aufgabe einen eigenen Branch anlegen, benannt nach der Arbeit:
-  - `feat/kurzbeschreibung` — neue Funktion
-  - `fix/kurzbeschreibung` — Fehlerbehebung
-  - `docs/kurzbeschreibung` — nur Dokumentation
-  - `chore/kurzbeschreibung` — Werkzeuge, Abhängigkeiten, Aufräumen
-- Ein Branch pro Aufgabe, kurzlebig. Kein Sammelbranch.
-- Pull Request gegen `main` erstellen, sobald der Branch einen ersten
-  sinnvollen Commit hat:
-  ```bash
-  git push -u origin <branch>
-  gh pr create --base main --fill
-  ```
-- Pull Requests werden **nicht** selbstständig gemergt. Merge entscheidet die
-  Nutzerin bzw. der Nutzer.
+- **`main` ist geschützt.** Committe und pushe nie direkt auf `main`.
+- Lege für jede Aufgabe einen eigenen Branch an: `feat/`, `fix/`, `docs/` oder
+  `chore/` und eine Kurzbeschreibung.
+- Committe auf diesem Branch. Erstelle **keinen** Pull Request und pushe nicht,
+  bis die Nutzerin es sagt. Ein Commit allein ist kein Grund für einen PR.
+- Merge einen Pull Request nie selbst. Das entscheidet die Nutzerin.
+
+Wenn die Nutzerin einen Pull Request will:
+
+```bash
+git push -u origin <branch>
+gh pr create --base main --fill
+```
 
 ## Commits
 
-- Aufbau: eine Zeile Kurzfassung (Imperativ, unter 72 Zeichen), dann eine
-  Leerzeile und bei Bedarf eine kurze Begründung, was und warum.
-- Eine logische Änderung pro Commit. Formatierungsänderungen nicht mit
-  inhaltlichen Änderungen mischen.
-- Keine Secrets, Tokens oder `.env`-Dateien committen.
+- Schreibe eine Zeile Kurzfassung im Imperativ, unter 72 Zeichen. Setze danach
+  eine Leerzeile und eine kurze Begründung.
+- Committe eine logische Änderung pro Commit.
+- Committe keine Secrets und keine `.env`-Dateien.
 
-## Vor dem Commit prüfen
+## Vor dem Commit
 
-- Tests laufen lassen (sobald es einen Testbefehl gibt — er steht dann in der
-  `README.md`).
-- `git diff` lesen: keine Debug-Ausgaben, keine auskommentierten Blöcke,
-  keine fremden Änderungen mitschleppen.
-- Kein `git push --force` auf einen geteilten Branch.
-- Kein `git reset --hard` oder `git clean -fd`, wenn ungespeicherte Arbeit im
-  Arbeitsverzeichnis liegt.
+- Lasse die Tests laufen: `python3 tools/check.py`.
+- Lies `git diff`. Entferne Debug-Ausgaben und auskommentierte Blöcke.
+- Nutze kein `git push --force` auf einem geteilten Branch.
+- Nutze kein `git reset --hard` und kein `git clean -fd`, wenn Arbeit
+  ungespeichert ist.
 
 ## Arbeitsweise
 
-- Frage bei Unklarheiten nach, bevor du arbeitest. Rate nicht.
-- Eine Rückfrage ist nötig, wenn eine Angabe fehlt und das Ergebnis davon
-  abhängt: Ziel, Umfang, Format, Zielgruppe, Werkzeug oder Freigabe.
-- Eine Rückfrage ist nicht nötig, wenn die Antwort im Repository, in der
-  Aufgabe oder über die Werkzeuge zu finden ist. Suche zuerst.
-- Stelle eine Frage pro Entscheidung. Nenne die Optionen und deine Empfehlung.
-- Vorhandene Struktur und Konventionen übernehmen, statt neue Muster zu
-  erfinden.
-- Nach Änderungen an der Einrichtung (`.vibe/`, CI, Abhängigkeiten) die
-  `README.md` mitziehen, damit die Befehle dort stimmen.
-- Wenn eine Anweisung nicht ausführbar ist (fehlende Zugänge, fehlende
-  Werkzeuge), das offen sagen statt es zu umgehen.
+- Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
+- Frage nach, wenn eine Angabe fehlt und das Ergebnis davon abhängt. Nenne die
+  Optionen und deine Empfehlung.
+- Übernimm die vorhandene Struktur und die Konventionen.
+- Ziehe die `README.md` nach, wenn du die Einrichtung änderst.
+- Sage es offen, wenn eine Anweisung nicht ausführbar ist.
