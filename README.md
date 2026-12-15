@@ -30,13 +30,20 @@ wohlgeformt ist, dass alle IDs und Klassen aus `src/app.js` im HTML existieren,
 dass jede im HTML verwendete Klasse eine CSS-Regel hat und dass keine
 Debug-Reste im Code stehen. Exit-Code 0 heißt: alles gut.
 
+GitHub Actions führt denselben Befehl bei jedem Pull Request und bei jedem Push
+auf `main` aus. Der Workflow steht in `.github/workflows/check.yml`. Ein roter
+Lauf stoppt den Merge nur, wenn `main` geschützt ist und den Check als Pflicht
+verlangt. `main` ist derzeit nicht geschützt, ein roter Lauf ist also ein
+Hinweis, keine Sperre.
+
 ## Aufbau
 
 ```text
-index.html        Seite und Markup der Demo
-styles.css        Gestaltung, responsiv, hell und dunkel
-src/app.js        Spiellogik als ES-Modul (Pointer Events für Maus und Touch)
-tools/check.py    statische Prüfung, siehe oben
+index.html                  Seite und Markup der Demo
+styles.css                  Gestaltung, responsiv, hell und dunkel
+src/app.js                  Spiellogik als ES-Modul (Pointer Events für Maus und Touch)
+tools/check.py              statische Prüfung, siehe oben
+.github/workflows/check.yml Prüfung in GitHub Actions
 ```
 
 ## Veröffentlichen
