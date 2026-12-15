@@ -10,17 +10,19 @@ HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein `node_modules`
 Das Regal hat sechs Fächer. In ein Fach passen drei Sachen. Am Start liegen drei
 Sorten im Regal: Milch, Schokolade und Konserve. Drei Fächer sind leer.
 
-Tippe ein Fach an und dann ein zweites. Die oberste Sache wandert ins zweite
-Fach, wenn dort Platz ist und oben die gleiche Sorte liegt. Sonst schüttelt sich
-das Fach kurz.
+Ziehe die oberste Sache mit der Maus oder dem Finger in ein anderes Fach. Nur die
+oberste Sache eines Fachs ist greifbar. Das Zielfach bekommt einen grünen Rand,
+wenn es die Sache aufnimmt. Sonst gleitet die Sache zurück, und das Fach
+schüttelt sich kurz.
 
 Ein Fach ist fertig, wenn drei gleiche Sachen darin liegen. Es wird grün und
 nimmt nichts mehr an. Sind alle drei Sorten fertig, meldet das Spiel das Ende des
 Levels. Der Zähler über dem Regal zählt die fertigen Sorten. Mit „Neu mischen“
 beginnt das Level von vorn.
 
-Jedes Fach ist ein Knopf. Die Steuerung braucht deshalb nur Klicks oder Tipps.
-Mit der Tastatur geht es auch: Tab bis zu einem Fach, dann Enter oder Leertaste.
+Jedes Fach ist ein Knopf. Mit der Tastatur: Tab bis zu einem Fach, dann Enter
+oder Leertaste. Das wählt das Fach. Ein zweites Fach wählen legt die oberste
+Sache um. Ein Klick mit der Maus wählt kein Fach. Dort zieht man die Sache.
 
 Die Sachen sind 3D-Bilder aus dem Projekt Microsoft Fluent Emoji (Lizenz MIT).
 Regal und Bühne sind mit CSS gezeichnet, im gleichen weichen Look: helle
@@ -64,7 +66,7 @@ Hinweis, keine Sperre.
 ```text
 index.html                  Seite und Startzustand von Level 1
 styles.css                  Gestaltung, responsiv, heller Holz-Look
-src/app.js                  Sortier-Logik als ES-Modul (Klick und Tastatur)
+src/app.js                  Sortier-Logik als ES-Modul (Zeiger und Tastatur)
 assets/items/               drei 3D-Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
 tools/check.py              statische Prüfung, siehe oben
