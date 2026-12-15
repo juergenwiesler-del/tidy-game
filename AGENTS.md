@@ -25,10 +25,19 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 
 Wenn die Nutzerin einen Pull Request will:
 
-```bash
-git push -u origin <branch>
-gh pr create --base main --fill
-```
+1. Starte einen zweiten Sub-Agenten für das Review. Ein Sub-Agent ist ein
+   eigener Agent mit eigenem Kontext. Nenne ihm Branch und Aufgabe. Der Review
+   prüft vor allem drei Dinge:
+   - **KISS**: Die Lösung ist so einfach wie möglich.
+   - **DRY**: Es gibt keine doppelten Stellen.
+   - **YAGNI**: Es gibt keinen Code für spätere Fälle.
+2. Lies den Review und behebe die berechtigten Funde.
+3. Erstelle den Pull Request:
+
+   ```bash
+   git push -u origin <branch>
+   gh pr create --base main --fill
+   ```
 
 ## Commits
 
