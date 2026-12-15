@@ -16,7 +16,7 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 
 ## Git-Ablauf
 
-- **`main` ist geschützt.** Committe und pushe nie direkt auf `main`.
+- **`main` bleibt sauber.** Committe und pushe nie direkt auf `main`.
 - Lege für jede Aufgabe einen eigenen Branch an: `feat/`, `fix/`, `docs/` oder
   `chore/` und eine Kurzbeschreibung.
 - Committe auf diesem Branch. Erstelle **keinen** Pull Request und pushe nicht,
@@ -25,10 +25,23 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 
 Wenn die Nutzerin einen Pull Request will:
 
-```bash
-git push -u origin <branch>
-gh pr create --base main --fill
-```
+1. Starte eine Vorprüfung mit einem zweiten Sub-Agenten. Ein Sub-Agent ist ein
+   eigener Agent mit eigenem Kontext. Er liest den Diff gegen `main` und die
+   betroffenen Dateien. Er prüft drei Maßstäbe:
+   - **KISS**: Die Lösung ist so einfach wie möglich.
+   - **DRY**: Es gibt keine doppelten Stellen.
+   - **YAGNI**: Es gibt keinen Code für spätere Fälle.
+
+   Ohne zweiten Agenten prüfst du den Diff selbst und sagst es.
+2. Behebe jeden Fund. Hältst du einen Fund für falsch, begründe das in der
+   Beschreibung des Pull Requests.
+3. Lasse `python3 tools/check.py` erneut laufen.
+4. Erstelle den Pull Request:
+
+   ```bash
+   git push -u origin <branch>
+   gh pr create --base main --title "<Kurzfassung>" --body "<Was, Warum, Wie geprüft>"
+   ```
 
 ## Commits
 
