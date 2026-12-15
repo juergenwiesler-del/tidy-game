@@ -19,8 +19,9 @@ jobs:
       - name: Prüfung ausführen
         run: python3 tools/check.py
 
-      # Der zweite Schritt prüft den Fehlerfall: check.py muss einen Fehler
-      # finden und mit Exit-Code 1 enden. Sonst ist das Skript wertlos.
+      # Der zweite Schritt prüft den Fehlerfall: check.py muss den Fehler im
+      # Fixture finden. Ein Absturz endet ebenfalls mit Exit-Code 1, deshalb
+      # prüft der Schritt auch die Meldung.
       - name: Fehlerfall prüfen
         run: |
           tmp="$(mktemp -d)"
@@ -31,9 +32,15 @@ jobs:
           printf 'body { color: black }\n' > "$tmp/styles.css"
           : > "$tmp/src/app.js"
 
-          python3 "$tmp/tools/check.py" && code=0 || code=$?
+          output="$(python3 "$tmp/tools/check.py" 2>&1)" && code=0 || code=$?
           if [ "$code" -ne 1 ]; then
             echo "FEHLER: check.py endet mit $code, erwartet ist 1."
+            echo "$output"
+            exit 1
+          fi
+          if ! printf '%s\n' "$output" | grep -q "keine Regel für .rot"; then
+            echo "FEHLER: check.py meldet nicht den erwarteten Fehler."
+            echo "$output"
             exit 1
           fi
           echo "OK  check.py meldet den Fehler."
