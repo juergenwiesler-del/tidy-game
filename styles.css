@@ -6,6 +6,7 @@
 :root {
   --ink: #4a3527;
   --ink-soft: #8a6a52;
+  --ink-strong: #7a4a24;
   --wall-top: #fdf7ec;
   --wall-bottom: #eee0cd;
   --wood-light: #e9cba1;
@@ -14,7 +15,7 @@
   --bin-top: #faf0e0;
   --bin-bottom: #ecdbc0;
   --accent: #d97a2b;
-  --accent-ink: #ffffff;
+  --text-on-good: #ffffff;
   --good: #4d9668;
   --radius: 22px;
 }
@@ -36,7 +37,6 @@ body {
   background:
     radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 70%) 0%, transparent 60%),
     linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bottom) 100%);
-  background-attachment: fixed;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   overscroll-behavior: none;
@@ -55,13 +55,13 @@ body {
   margin: 0;
   font-size: clamp(1.7rem, 6vw, 2.4rem);
   letter-spacing: -0.02em;
-  color: #7a4a24;
+  color: var(--ink-strong);
   text-shadow: 0 2px 0 rgb(255 255 255 / 80%);
 }
 
 .pitch {
   margin: 0.35rem 0 0.7rem;
-  color: #8a6a52;
+  color: var(--ink-soft);
   text-wrap: balance;
 }
 
@@ -162,11 +162,10 @@ body {
   width: 100%;
   max-width: 3.6rem;
   height: auto;
-  object-fit: contain;
   display: block;
   filter: drop-shadow(0 4px 4px rgb(90 60 30 / 30%));
   transition: transform 140ms ease;
-  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 /* Die oberste Sache ist die einzige greifbare. Ohne touch-action: none
@@ -221,7 +220,8 @@ body {
     0 0 0 3px #c25443;
 }
 
-.bin:focus-visible {
+.bin:focus-visible,
+.reset:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -251,7 +251,7 @@ body {
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffffff 0%, #f0e0c6 100%);
-  color: #7a4a24;
+  color: var(--ink-strong);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -267,17 +267,12 @@ body {
   transform: translateY(-1px);
 }
 
-.reset:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
-
 .done {
   margin: 0;
   padding: 0.6rem 0.9rem;
   border-radius: 14px;
   background: linear-gradient(180deg, #6bb287 0%, var(--good) 60%, #3d7c54 100%);
-  color: var(--accent-ink);
+  color: var(--text-on-good);
   font-weight: 800;
   text-align: center;
   box-shadow:

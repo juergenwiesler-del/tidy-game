@@ -1,6 +1,6 @@
 # tidy-game
 
-Ein Aufräum-Spiel im Browser — gedacht für Desktop und Handy.
+Ein Sortier-Spiel im Browser — gedacht für Desktop und Handy.
 
 Stand: **Level 1 ist spielbar**. Die Seite ist bewusst ohne Build gebaut: reines
 HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein `node_modules`.
@@ -12,12 +12,12 @@ Sorten im Regal: Milch, Schokolade und Konserve. Drei Fächer sind leer.
 
 Ziehe die oberste Sache mit der Maus oder dem Finger in ein anderes Fach. Nur die
 oberste Sache eines Fachs ist greifbar. Das Zielfach bekommt einen grünen Rand,
-wenn es die Sache aufnimmt. Sonst gleitet die Sache zurück, und das Fach
-schüttelt sich kurz.
+wenn es die Sache aufnimmt. Nimmt das Fach die Sache nicht auf, schüttelt es sich
+kurz. Liegt die Sache über keinem Fach, gleitet sie zurück.
 
 Ein Fach ist fertig, wenn drei gleiche Sachen darin liegen. Es wird grün und
 nimmt nichts mehr an. Sind alle drei Sorten fertig, meldet das Spiel das Ende des
-Levels. Der Zähler über dem Regal zählt die fertigen Sorten. Mit „Neu mischen“
+Levels. Der Zähler über dem Regal zählt die fertigen Sorten. Mit „Neu starten“
 beginnt das Level von vorn.
 
 Jedes Fach ist ein Knopf. Mit der Tastatur: Tab bis zu einem Fach, dann Enter
@@ -49,7 +49,7 @@ python3 tools/check.py
 
 Der Befehl prüft ohne Browser, was ohne Browser prüfbar ist: dass `index.html`
 wohlgeformt ist, dass alle IDs und Klassen aus `src/app.js` im HTML existieren,
-dass jede im HTML verwendete Klasse eine CSS-Regel hat, dass jede lokale Bild-
+dass jede im HTML und im Skript verwendete Klasse eine CSS-Regel hat, dass jede lokale Bild-
 und Dateireferenz existiert und dass keine Debug-Reste im Code stehen.
 Exit-Code 0 heißt: alles gut.
 
