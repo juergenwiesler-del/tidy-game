@@ -309,6 +309,8 @@ body {
 .item.dragging {
   cursor: grabbing;
   z-index: 2;
+  /* Kein Uebergang: sonst laeuft der Gegenstand dem Finger nach. */
+  transition: none;
 }
 
 .item.dragging .item-art {
