@@ -8,7 +8,7 @@
    git switch -c feat/meine-änderung
    ```
 2. Änderung committen (siehe Commit-Regeln unten).
-3. Branch pushen und Pull Request öffnen:
+3. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash
    git push -u origin feat/meine-änderung
    gh pr create --base main --fill

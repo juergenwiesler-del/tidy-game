@@ -19,15 +19,16 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 - **`main` ist geschützt.** Committe und pushe nie direkt auf `main`.
 - Lege für jede Aufgabe einen eigenen Branch an: `feat/`, `fix/`, `docs/` oder
   `chore/` und eine Kurzbeschreibung.
-- Erstelle einen Pull Request gegen `main`, sobald der Branch einen ersten
-  Commit hat:
-
-  ```bash
-  git push -u origin <branch>
-  gh pr create --base main --fill
-  ```
-
+- Committe auf diesem Branch. Erstelle **keinen** Pull Request und pushe nicht,
+  bis die Nutzerin es sagt. Ein Commit allein ist kein Grund für einen PR.
 - Merge einen Pull Request nie selbst. Das entscheidet die Nutzerin.
+
+Wenn die Nutzerin einen Pull Request will:
+
+```bash
+git push -u origin <branch>
+gh pr create --base main --fill
+```
 
 ## Commits
 
