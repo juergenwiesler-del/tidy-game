@@ -21,34 +21,34 @@
 
       <section class="stage">
         <div class="stage-top">
-          <p class="progress" id="progress" aria-live="polite">0 / 3 Sorten sortiert</p>
+          <p class="progress" id="progress" aria-live="polite"></p>
         </div>
         <p class="hint">
           Ziehe die oberste Sache in ein anderes Fach. In ein Fach passen drei gleiche Sachen.
         </p>
 
-        <div class="shelf" id="shelf" aria-label="Regal mit sechs Fächern">
+        <div class="shelf" id="shelf" role="group" aria-label="Regal mit sechs Fächern">
           <button class="bin" type="button" aria-label="Fach 1">
             <span class="bin-items">
-              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
-              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
+              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
+              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
             </span>
           </button>
 
           <button class="bin" type="button" aria-label="Fach 2">
             <span class="bin-items">
-              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
-              <img class="piece" data-type="milch" data-name="Milch" src="assets/items/milch.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
+              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
             </span>
           </button>
 
           <button class="bin" type="button" aria-label="Fach 3">
             <span class="bin-items">
-              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" data-name="Schokolade" src="assets/items/schokolade.png" alt="" draggable="false" />
-              <img class="piece" data-type="konserve" data-name="Konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
+              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
+              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
             </span>
           </button>
 
@@ -65,12 +65,13 @@
           </button>
         </div>
 
+        <p class="status" id="status" role="status"></p>
+
         <div class="stage-foot">
-          <button class="reset" id="reset" type="button">Neu mischen</button>
+          <button class="reset" id="reset" type="button">Neu starten</button>
           <p class="done" id="done" hidden>Fertig! Jede Sorte hat ein eigenes Fach.</p>
         </div>
       </section>
-
     </main>
 
     <script type="module" src="src/app.js"></script>

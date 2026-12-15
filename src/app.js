@@ -8,12 +8,19 @@ const CAPACITY = 3;
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
 const DRAG_THRESHOLD = 6;
 
+/** Wartezeit nach dem Schütteln. Sie ist länger als die Animation in styles.css. */
+const REFUSE_MS = 320;
+
+/** Der Name einer Sorte. Die Vorlesehilfe nennt ihn. */
+const NAMES = { milch: 'Milch', schoko: 'Schokolade', konserve: 'Konserve' };
+
 const shelfEl = document.querySelector('#shelf');
 const progressEl = document.querySelector('#progress');
+const statusEl = document.querySelector('#status');
 const doneEl = document.querySelector('#done');
 const resetEl = document.querySelector('#reset');
 
-/** Der Startzustand des Levels. "Neu mischen" stellt ihn wieder her. */
+/** Der Startzustand des Levels. "Neu starten" stellt ihn wieder her. */
 const startState = shelfEl.innerHTML;
 
 /** Das für die Tastatur gewählte Fach, oder null. */
@@ -50,71 +57,101 @@ function isComplete(bin) {
 
 /**
  * Nimmt ein Fach diese Sache auf? Platz muss frei sein, und oben liegt
- * entweder nichts oder die gleiche Sorte.
+ * entweder nichts oder die gleiche Sorte. Ein volles Fach nimmt nichts an.
  * @param {HTMLElement} bin
  * @param {HTMLElement} piece
  */
 function accepts(bin, piece) {
   const inside = pieces(bin);
   const top = inside[inside.length - 1];
-  return (
-    !bin.classList.contains('complete') &&
-    inside.length < CAPACITY &&
-    (!top || top.dataset.type === piece.dataset.type)
-  );
+  return inside.length < CAPACITY && (!top || top.dataset.type === piece.dataset.type);
 }
 
 /**
- * Schreibt den Inhalt eines Fachs in das aria-label, damit die Vorlesehilfe ihn nennt.
+ * Nimmt das Zielfach die Sache auf? Das eigene Fach zählt nicht.
+ * @param {HTMLElement | null} from
+ * @param {HTMLElement | null} target
+ * @param {HTMLElement} piece
+ */
+function canAccept(from, target, piece) {
+  return target !== null && target !== from && accepts(target, piece);
+}
+
+/**
+ * Schreibt eine Meldung in die Live-Zeile. Die Vorlesehilfe liest sie vor.
+ * @param {string} text
+ */
+function say(text) {
+  statusEl.textContent = text;
+}
+
+/**
+ * Schreibt den Inhalt eines Fachs in das aria-label.
  * @param {HTMLElement} bin
  * @param {number} index
+ * @param {boolean} isSelected
  */
-function nameBin(bin, index) {
-  const names = pieces(bin).map((p) => p.dataset.name);
+function nameBin(bin, index, isSelected) {
+  const names = pieces(bin).map((p) => NAMES[p.dataset.type]);
   const content = names.length > 0 ? names.join(', ') : 'leer';
   bin.setAttribute('aria-label', `Fach ${index + 1}: ${content}`);
-  bin.setAttribute('aria-pressed', bin === selected ? 'true' : 'false');
+  bin.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
 }
 
 /** Zeichnet die oberste Sache, die Auswahl, die fertigen Fächer und den Fortschritt. */
 function paint() {
   const all = bins();
+  let complete = 0;
 
   all.forEach((bin, index) => {
-    const complete = isComplete(bin);
+    const finished = isComplete(bin);
     const inside = pieces(bin);
-    inside.forEach((piece, i) => piece.classList.toggle('top', !complete && i === inside.length - 1));
-    bin.classList.toggle('selected', bin === selected);
-    bin.classList.toggle('complete', complete);
-    nameBin(bin, index);
+    const isSelected = bin === selected;
+
+    inside.forEach((piece, i) => piece.classList.toggle('top', !finished && i === inside.length - 1));
+    bin.classList.toggle('complete', finished);
+    bin.classList.toggle('selected', isSelected);
+    nameBin(bin, index, isSelected);
+    if (finished) complete += 1;
   });
 
-  const complete = all.filter(isComplete).length;
   progressEl.textContent = `${complete} / ${typeCount} Sorten sortiert`;
   doneEl.hidden = complete < typeCount;
 }
 
+/** Hebt die Tastatur-Auswahl auf und zeichnet neu. */
+function clearSelection() {
+  selected = null;
+  paint();
+}
+
 /**
- * Zeigt am Fach kurz eine Abweisung.
+ * Zeigt am Fach kurz eine Abweisung und meldet sie.
  * @param {HTMLElement} bin
+ * @param {HTMLElement} piece
  */
-function refuse(bin) {
+function refuse(bin, piece) {
+  const number = bins().indexOf(bin) + 1;
   bin.classList.remove('nope');
   // Ein Neustart der Animation braucht einen Layout-Schritt dazwischen.
   void bin.offsetWidth;
   bin.classList.add('nope');
-  setTimeout(() => bin.classList.remove('nope'), 320);
+  setTimeout(() => bin.classList.remove('nope'), REFUSE_MS);
+  say(`Fach ${number} nimmt ${NAMES[piece.dataset.type]} nicht auf.`);
 }
 
 /**
- * Legt die Sache in das Fach.
+ * Legt die Sache in das Fach und meldet das Ergebnis.
  * @param {HTMLElement} piece
  * @param {HTMLElement} bin
  */
 function move(piece, bin) {
+  const name = NAMES[piece.dataset.type];
+  const number = bins().indexOf(bin) + 1;
+
   bin.querySelector('.bin-items').append(piece);
-  selected = null;
-  paint();
+  clearSelection();
+  say(isComplete(bin) ? `Fach ${number} ist fertig.` : `${name} liegt in Fach ${number}.`);
 }
 
 /** Das Fach unter einem Punkt, oder null. */
@@ -124,29 +161,30 @@ function binUnder(point) {
 }
 
 /**
- * Ein Tipp auf ein Fach mit der Tastatur: auswählen, abwählen oder umlegen.
+ * Ein Klick der Tastatur auf ein Fach: wählen, abwählen oder umlegen.
  * @param {HTMLElement} bin
  */
 function tap(bin) {
+  const number = bins().indexOf(bin) + 1;
+
   if (!selected) {
-    if (bin.classList.contains('complete') || pieces(bin).length === 0) return;
+    if (isComplete(bin) || pieces(bin).length === 0) return;
     selected = bin;
     paint();
+    say(`Fach ${number} gewählt.`);
     return;
   }
 
   if (selected === bin) {
-    selected = null;
-    paint();
+    clearSelection();
+    say('Auswahl aufgehoben.');
     return;
   }
 
-  const source = pieces(selected);
-  const piece = source[source.length - 1];
-  if (!accepts(bin, piece)) {
-    refuse(bin);
-    selected = null;
-    paint();
+  const piece = pieces(selected).pop();
+  if (!canAccept(selected, bin, piece)) {
+    // Die Auswahl bleibt stehen, damit der Spieler ein anderes Fach wählen kann.
+    refuse(bin, piece);
     return;
   }
 
@@ -170,7 +208,7 @@ function endDrag() {
  */
 function markTarget(point) {
   const target = binUnder(point);
-  const fits = target !== null && target !== drag.from && accepts(target, drag.piece);
+  const fits = canAccept(drag.from, target, drag.piece);
   bins().forEach((bin) => bin.classList.toggle('over', fits && bin === target));
 }
 
@@ -197,10 +235,7 @@ shelfEl.addEventListener('pointerdown', (event) => {
     // Ohne Zeigerbindung folgen die Ereignisse trotzdem dem Dokument.
   }
 
-  if (selected) {
-    selected = null;
-    paint();
-  }
+  if (selected) clearSelection();
 });
 
 document.addEventListener('pointermove', (event) => {
@@ -226,9 +261,8 @@ document.addEventListener('pointerup', (event) => {
   const target = moved ? binUnder({ x: event.clientX, y: event.clientY }) : null;
   endDrag();
 
-  if (!target || target === from) return;
-  if (accepts(target, piece)) move(piece, target);
-  else refuse(target);
+  if (canAccept(from, target, piece)) move(piece, target);
+  else if (target && target !== from) refuse(target, piece);
 });
 
 document.addEventListener('pointercancel', () => {
@@ -242,14 +276,11 @@ shelfEl.addEventListener('click', (event) => {
   if (bin) tap(bin);
 });
 
-// Das Ziehen übernimmt der Zeiger. Das eingebaute Ziehen des Browsers stört nur.
-shelfEl.addEventListener('dragstart', (event) => event.preventDefault());
-
 resetEl.addEventListener('click', () => {
   shelfEl.innerHTML = startState;
-  selected = null;
   drag = null;
-  paint();
+  clearSelection();
+  say('Neu gestartet.');
 });
 
 paint();
