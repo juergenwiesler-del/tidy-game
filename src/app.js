@@ -1,124 +1,286 @@
-// Tidy Game — Grundgerüst.
+// Tidy Game — Level 1: Vorratsregal sortieren.
 // Reines JavaScript als ES-Modul: kein Build, keine Abhängigkeiten.
-// Die Demo prüft die Eingabe (Pointer Events = Maus, Stift und Finger).
+// Der Spieler zieht die oberste Sache eines Fachs in ein anderes Fach.
 
-const tray = document.querySelector('#tray');
-const box = document.querySelector('#box');
-const countEl = document.querySelector('#count');
-const doneEl = document.querySelector('#done');
+/** Wie viele Sachen in ein Fach passen. */
+const CAPACITY = 3;
 
-const items = Array.from(document.querySelectorAll('.item'));
-const total = items.length;
-
-/** Wie viele Gegenstände schon in der Kiste liegen. */
-let sorted = 0;
-
-/** Ein Ziehen beginnt erst nach ein paar Pixeln — ein Tippen soll nichts auslösen. */
+/** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
 const DRAG_THRESHOLD = 6;
 
-/**
- * Hängt das Ziehen an einen Gegenstand.
- * @param {HTMLButtonElement} item
- */
-function makeDraggable(item) {
-  /** @type {{id: number, x: number, y: number, dx: number, dy: number, moved: boolean} | null} */
-  let drag = null;
+/** Wartezeit nach dem Schütteln. Sie ist länger als die Animation in styles.css. */
+const REFUSE_MS = 320;
 
-  item.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+/** Der Name einer Sorte. Die Vorlesehilfe nennt ihn. */
+const NAMES = { milch: 'Milch', schoko: 'Schokolade', konserve: 'Konserve' };
 
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+const shelfEl = document.querySelector('#shelf');
+const progressEl = document.querySelector('#progress');
+const statusEl = document.querySelector('#status');
+const doneEl = document.querySelector('#done');
+const resetEl = document.querySelector('#reset');
 
-    // Der Gegenstand bekommt alle weiteren Pointer-Events, auch außerhalb seiner Fläche.
-    item.setPointerCapture(event.pointerId);
-  });
+/** Der Startzustand des Levels. "Neu starten" stellt ihn wieder her. */
+const startState = shelfEl.innerHTML;
 
-  item.addEventListener('pointermove', (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
+/** Das für die Tastatur gewählte Fach, oder null. */
+let selected = null;
 
-    drag.dx = event.clientX - drag.x;
-    drag.dy = event.clientY - drag.y;
+/** Das laufende Ziehen mit Zeiger, oder null. */
+let drag = null;
 
-    if (!drag.moved) {
-      if (Math.hypot(drag.dx, drag.dy) < DRAG_THRESHOLD) return;
-      drag.moved = true;
-      item.classList.add('dragging');
-    }
+/** Anzahl der Sorten im Level. */
+const typeCount = new Set(Array.from(shelfEl.querySelectorAll('.piece')).map((p) => p.dataset.type)).size;
 
-    item.style.transform = `translate(${drag.dx}px, ${drag.dy}px) scale(1.12) rotate(-2deg)`;
-    box.classList.toggle('hot', isOverBox(item));
-  });
-
-  item.addEventListener('pointerup', (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
-
-    const { moved } = drag;
-    const hit = isOverBox(item);
-    resetDrag(item);
-    drag = null;
-
-    if (moved && hit) sortItem(item);
-  });
-
-  item.addEventListener('pointercancel', () => {
-    resetDrag(item);
-    drag = null;
-  });
-
-  // Tastatur: Enter oder Leertaste räumt den Gegenstand weg.
-  // Bei Maus und Finger ist event.detail > 0 — dort entscheidet das Ziehen.
-  item.addEventListener('click', (event) => {
-    if (event.detail === 0) sortItem(item);
-  });
+/** Alle Fächer in Reihenfolge. */
+function bins() {
+  return Array.from(shelfEl.querySelectorAll('.bin'));
 }
 
 /**
- * Setzt den Gegenstand nach einem Zug wieder an seinen Platz.
- * @param {HTMLButtonElement} item
+ * Die Sachen in einem Fach, von links nach rechts.
+ * Die letzte Sache liegt oben und ist als einzige greifbar.
+ * @param {HTMLElement} bin
  */
-function resetDrag(item) {
-  item.classList.remove('dragging');
-  item.style.transform = '';
-  box.classList.remove('hot');
+function pieces(bin) {
+  return Array.from(bin.querySelectorAll('.piece'));
 }
 
 /**
- * Mitte des Gegenstands — die aktuelle Position enthält bereits die Verschiebung,
- * weil `getBoundingClientRect()` Transformationen mitrechnet.
- * @param {HTMLElement} item
+ * Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält.
+ * @param {HTMLElement} bin
  */
-function centerOf(item) {
-  const rect = item.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+function isComplete(bin) {
+  const inside = pieces(bin);
+  return inside.length === CAPACITY && inside.every((p) => p.dataset.type === inside[0].dataset.type);
 }
 
 /**
- * Liegt der Gegenstand über der Kiste?
- * @param {HTMLElement} item
+ * Nimmt ein Fach diese Sache auf? Platz muss frei sein, und oben liegt
+ * entweder nichts oder die gleiche Sorte. Ein volles Fach nimmt nichts an.
+ * @param {HTMLElement} bin
+ * @param {HTMLElement} piece
  */
-function isOverBox(item) {
-  const { x, y } = centerOf(item);
-  const rect = box.getBoundingClientRect();
-  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+function accepts(bin, piece) {
+  const inside = pieces(bin);
+  const top = inside[inside.length - 1];
+  return inside.length < CAPACITY && (!top || top.dataset.type === piece.dataset.type);
 }
 
 /**
- * Gegenstand landet in der Kiste.
- * @param {HTMLButtonElement} item
+ * Nimmt das Zielfach die Sache auf? Das eigene Fach zählt nicht.
+ * @param {HTMLElement | null} from
+ * @param {HTMLElement | null} target
+ * @param {HTMLElement} piece
  */
-function sortItem(item) {
-  if (item.dataset.sorted === 'true') return;
-  item.dataset.sorted = 'true';
-  item.remove();
+function canAccept(from, target, piece) {
+  return target !== null && target !== from && accepts(target, piece);
+}
 
-  sorted += 1;
-  countEl.textContent = `${sorted} / ${total}`;
+/**
+ * Schreibt eine Meldung in die Live-Zeile. Die Vorlesehilfe liest sie vor.
+ * @param {string} text
+ */
+function say(text) {
+  statusEl.textContent = text;
+}
 
-  if (sorted === total) {
-    doneEl.hidden = false;
-    tray.hidden = true;
+/**
+ * Schreibt den Inhalt eines Fachs in das aria-label.
+ * @param {HTMLElement} bin
+ * @param {number} index
+ * @param {boolean} isSelected
+ */
+function nameBin(bin, index, isSelected) {
+  const names = pieces(bin).map((p) => NAMES[p.dataset.type]);
+  const content = names.length > 0 ? names.join(', ') : 'leer';
+  bin.setAttribute('aria-label', `Fach ${index + 1}: ${content}`);
+  bin.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+}
+
+/** Zeichnet die oberste Sache, die Auswahl, die fertigen Fächer und den Fortschritt. */
+function paint() {
+  const all = bins();
+  let complete = 0;
+
+  all.forEach((bin, index) => {
+    const finished = isComplete(bin);
+    const inside = pieces(bin);
+    const isSelected = bin === selected;
+
+    inside.forEach((piece, i) => piece.classList.toggle('top', !finished && i === inside.length - 1));
+    bin.classList.toggle('complete', finished);
+    bin.classList.toggle('selected', isSelected);
+    nameBin(bin, index, isSelected);
+    if (finished) complete += 1;
+  });
+
+  progressEl.textContent = `${complete} / ${typeCount} Sorten sortiert`;
+  doneEl.hidden = complete < typeCount;
+}
+
+/** Hebt die Tastatur-Auswahl auf und zeichnet neu. */
+function clearSelection() {
+  selected = null;
+  paint();
+}
+
+/**
+ * Zeigt am Fach kurz eine Abweisung und meldet sie.
+ * @param {HTMLElement} bin
+ * @param {HTMLElement} piece
+ */
+function refuse(bin, piece) {
+  const number = bins().indexOf(bin) + 1;
+  bin.classList.remove('nope');
+  // Ein Neustart der Animation braucht einen Layout-Schritt dazwischen.
+  void bin.offsetWidth;
+  bin.classList.add('nope');
+  setTimeout(() => bin.classList.remove('nope'), REFUSE_MS);
+  say(`Fach ${number} nimmt ${NAMES[piece.dataset.type]} nicht auf.`);
+}
+
+/**
+ * Legt die Sache in das Fach und meldet das Ergebnis.
+ * @param {HTMLElement} piece
+ * @param {HTMLElement} bin
+ */
+function move(piece, bin) {
+  const name = NAMES[piece.dataset.type];
+  const number = bins().indexOf(bin) + 1;
+
+  bin.querySelector('.bin-items').append(piece);
+  clearSelection();
+  say(isComplete(bin) ? `Fach ${number} ist fertig.` : `${name} liegt in Fach ${number}.`);
+}
+
+/** Das Fach unter einem Punkt, oder null. */
+function binUnder(point) {
+  const el = document.elementFromPoint(point.x, point.y);
+  return el ? el.closest('.bin') : null;
+}
+
+/**
+ * Ein Klick der Tastatur auf ein Fach: wählen, abwählen oder umlegen.
+ * @param {HTMLElement} bin
+ */
+function tap(bin) {
+  const number = bins().indexOf(bin) + 1;
+
+  if (!selected) {
+    if (isComplete(bin) || pieces(bin).length === 0) return;
+    selected = bin;
+    paint();
+    say(`Fach ${number} gewählt.`);
+    return;
   }
+
+  if (selected === bin) {
+    clearSelection();
+    say('Auswahl aufgehoben.');
+    return;
+  }
+
+  const piece = pieces(selected).pop();
+  if (!canAccept(selected, bin, piece)) {
+    // Die Auswahl bleibt stehen, damit der Spieler ein anderes Fach wählen kann.
+    refuse(bin, piece);
+    return;
+  }
+
+  move(piece, bin);
 }
 
-items.forEach(makeDraggable);
-countEl.textContent = `${sorted} / ${total}`;
+/** Beendet das Ziehen und setzt die Sache an ihren Platz zurück. */
+function endDrag() {
+  const { piece } = drag;
+  piece.classList.remove('dragging');
+  // Erst der Layout-Schritt, dann die Rückfahrt: so gleitet die Sache zurück.
+  void piece.offsetWidth;
+  piece.style.transform = '';
+  bins().forEach((bin) => bin.classList.remove('over'));
+  drag = null;
+}
+
+/**
+ * Hebt das Fach unter dem Zeiger hervor, wenn es die Sache aufnimmt.
+ * @param {{x: number, y: number}} point
+ */
+function markTarget(point) {
+  const target = binUnder(point);
+  const fits = canAccept(drag.from, target, drag.piece);
+  bins().forEach((bin) => bin.classList.toggle('over', fits && bin === target));
+}
+
+shelfEl.addEventListener('pointerdown', (event) => {
+  if (drag) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+  const piece = event.target.closest('.piece');
+  // Nur die oberste Sache eines offenen Fachs ist greifbar.
+  if (!piece || !piece.classList.contains('top')) return;
+
+  drag = {
+    id: event.pointerId,
+    piece,
+    from: piece.closest('.bin'),
+    x: event.clientX,
+    y: event.clientY,
+    moved: false,
+  };
+
+  try {
+    piece.setPointerCapture(event.pointerId);
+  } catch {
+    // Ohne Zeigerbindung folgen die Ereignisse trotzdem dem Dokument.
+  }
+
+  if (selected) clearSelection();
+});
+
+document.addEventListener('pointermove', (event) => {
+  if (!drag || event.pointerId !== drag.id) return;
+
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    drag.moved = true;
+    drag.piece.classList.add('dragging');
+  }
+
+  drag.piece.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(-2deg)`;
+  markTarget({ x: event.clientX, y: event.clientY });
+});
+
+document.addEventListener('pointerup', (event) => {
+  if (!drag || event.pointerId !== drag.id) return;
+
+  const { piece, from, moved } = drag;
+  const target = moved ? binUnder({ x: event.clientX, y: event.clientY }) : null;
+  endDrag();
+
+  if (canAccept(from, target, piece)) move(piece, target);
+  else if (target && target !== from) refuse(target, piece);
+});
+
+document.addEventListener('pointercancel', () => {
+  if (drag) endDrag();
+});
+
+shelfEl.addEventListener('click', (event) => {
+  // Maus und Finger ziehen. Nur die Tastatur erzeugt einen Klick ohne Zählung.
+  if (event.detail !== 0) return;
+  const bin = event.target.closest('.bin');
+  if (bin) tap(bin);
+});
+
+resetEl.addEventListener('click', () => {
+  shelfEl.innerHTML = startState;
+  drag = null;
+  clearSelection();
+  say('Neu gestartet.');
+});
+
+paint();
