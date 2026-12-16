@@ -12,7 +12,7 @@ ohne Browser prüfen lässt:
 - die Level sind lösbar und werden schwerer (`node tools/levels.mjs`)
 - die Regeln halten (`node --test tests/rules.test.js`)
 
-Aufruf: python3 tools/check.py oder npm test
+Aufruf: python3 tools/check.py
 Exit-Code 0 = alles gut, 1 = Fehler.
 """
 
@@ -163,9 +163,9 @@ def check_with_node() -> None:
     """Prüft die Spiel-Logik in Node: Level und Regeln."""
     node = shutil.which("node")
     if node is None:
-        print(
-            "HINWEIS  node fehlt: Level- und Regelprüfung übersprungen. "
-            "Ohne Node bleibt die Spiel-Logik ungeprüft."
+        errors.append(
+            "node fehlt: Level und Regeln bleiben ungeprüft. Installiere Node, "
+            "sonst ist die Prüfung nicht vollständig."
         )
         return
 

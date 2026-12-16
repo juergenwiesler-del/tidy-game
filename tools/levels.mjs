@@ -114,8 +114,8 @@ function checkLevel(level, index) {
   const label = `Level ${index + 1}`;
   const problems = [];
 
-  if (!Number.isInteger(level.capacity) || level.capacity < 2) {
-    problems.push(`${label}: "capacity" muss eine ganze Zahl ab 2 sein`);
+  if (![3, 4].includes(level.capacity)) {
+    problems.push(`${label}: "capacity" muss 3 oder 4 sein`);
   }
 
   const counts = new Map();
