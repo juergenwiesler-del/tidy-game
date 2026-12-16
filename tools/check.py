@@ -36,6 +36,7 @@ LEVEL_TEST = ROOT / "tools" / "levels.mjs"
 TEST_FILES = (
     ROOT / "tests" / "rules.test.js",
     ROOT / "tests" / "app.test.js",
+    ROOT / "tests" / "progress.test.js",
 )
 
 VOID = {

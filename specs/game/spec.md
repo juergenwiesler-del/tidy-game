@@ -40,6 +40,18 @@ Der Spielzustand ist ein Array von Fächern. Ein Item im Zustand hat die Form
 `{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält das Item
 sein Bildelement, und die Bewegung bleibt weich.
 
+Der Fortschritt steht in `localStorage` unter dem Schlüssel `tidy-game:results`:
+
+```js
+{ "done": [0, 2], "times": { "0": 42, "2": 17 } }
+```
+
+- `done` sind die Indizes der gelösten Level in `LEVELS`.
+- `times` hält je Level-Index die beste Zeit in Sekunden.
+
+Der Schlüssel hat keine Versionsnummer. Neue Versionen löschen die Ergebnisse
+nicht; nur der Nutzer setzt sie im Dialog zurück.
+
 ## Regeln
 
 Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
@@ -66,6 +78,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
 | Die Schwierigkeit steigt von Level zu Level. Sie ist die Zahl der Züge in der Lösung; bei Gleichstand zählt die Zahl der wandernden Items. | `tools/levels.mjs` |
+| Die Ergebnisse liegen in `localStorage` und bleiben über Versionen erhalten; nur der Nutzer setzt sie zurück. | `tests/progress.test.js` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
 | Die Seite lädt und zeichnet das erste Level. | `tests/app.test.js` |
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
@@ -89,6 +102,12 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 | `#done` | Meldung für das Ende. Sie ist versteckt, solange das Level läuft. |
 | `#level-name` | Name und Nummer des Levels. |
 | `#prev`, `#next`, `#reset` | Level wechseln, Level neu starten. |
+| `#timer` | Laufende Zeit des Levels als `m:ss`. Es gibt kein Zeitlimit. |
+| `#results` | Öffnet den Dialog mit der Ergebnisübersicht. |
+| `#results-dialog` | Dialog mit allen Leveln, Status und bester Zeit. |
+| `#results-list` | Liste der Level im Dialog. |
+| `#results-reset` | Setzt alle gespeicherten Ergebnisse zurück. |
+| `#results-close` | Schließt den Dialog. |
 | `document.title` | `Level n – Tidy Game`. |
 
 Ein Zeigerdruck gilt ab 6 Pixeln Strecke als Ziehen (`DRAG_THRESHOLD`). Kürzer
@@ -101,6 +120,7 @@ Die Meldungen lauten:
 - `Fach n ist fertig.`
 - `Sorte liegt in Fach n.`
 - `Fach n ist voll.`
+- `Ergebnisse zurückgesetzt.`
 - Der Satz aus `#done` für den Sieg
 
 Das Level läuft im Kreis. Nach dem letzten Level kommt das erste.
@@ -109,7 +129,7 @@ Das Level läuft im Kreis. Nach dem letzten Level kommt das erste.
 
 - Kein Build, kein Bundler, keine Abhängigkeiten. Siehe ADR 0001.
 - Keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
-- Kein gespeicherter Fortschritt, kein Konto, kein Netzwerk.
+- Kein Konto, kein Netzwerk. Der Fortschritt liegt nur lokal im Browser.
 - Keine Level-Auswahl über die Adresse.
 - Kein `z-index` an `.bin` oder `.bin-items`. Siehe ADR 0002.
 

@@ -10,6 +10,8 @@ const REFUSE_MS = 320;
 const shelfEl = document.querySelector('#shelf');
 const progressEl = document.querySelector('#progress');
 const doneEl = document.querySelector('#done');
+const timerEl = document.querySelector('#timer');
+const resultsListEl = document.querySelector('#results-list');
 
 /** Die Fächer als Elemente, in der Reihenfolge des Levels. */
 let binEls = [];
@@ -98,6 +100,43 @@ export function paint(state) {
 
   progressEl.textContent = `${complete} / ${typeCount} Sorten sortiert`;
   doneEl.hidden = !isWon(bins, level.capacity);
+}
+
+/**
+ * Formatiert Sekunden als m:ss.
+ * @param {number} totalSeconds
+ */
+export function formatTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+/**
+ * Schreibt die laufende Zeit des Levels in die Anzeige.
+ * @param {number} totalSeconds
+ */
+export function paintTimer(totalSeconds) {
+  timerEl.textContent = formatTime(totalSeconds);
+}
+
+/**
+ * Füllt die Ergebnisliste im Dialog: jedes Level mit Status und bester Zeit.
+ * @param {{ name: string }[]} levels
+ * @param {{ done: number[], times: Record<string, number> }} results
+ */
+export function paintResults(levels, results) {
+  resultsListEl.textContent = '';
+  levels.forEach((level, index) => {
+    const solved = results.done.includes(index);
+    const li = document.createElement('li');
+    li.classList.add('result');
+    if (solved) li.classList.add('solved');
+    const time = results.times[String(index)];
+    const status = solved ? `gelöst in ${formatTime(time)}` : 'nicht gelöst';
+    li.textContent = `Level ${index + 1} – ${level.name}: ${status}`;
+    resultsListEl.append(li);
+  });
 }
 
 /**
