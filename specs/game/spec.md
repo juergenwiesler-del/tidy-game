@@ -67,8 +67,8 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 | R5 | Ein Zug legt das Item rechts an das Zielfach. | `moveItem` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
 | R7 | Ein verschlossenes Fach nimmt nur den Schlüssel (`fx: 'key'`) auf; der Schlüssel öffnet es dauerhaft. | `main.js` |
-| R8 | Gefrorene Items (`fx: 'ice'`) sind nicht greifbar; jeder Zug taut alle Eis-Items um 1 auf. | `isFrozen`, `moveItem` |
-| R9 | Eine Bombe (`fx: 'bomb'`) auf einer fremden Sorte lässt das Level neu starten. | `wouldExplode` |
+| R8 | Gefrorene Items (`fx: 'ice'`) sind nicht greifbar; jeder Zug taut alle Eis-Items um 1 auf. Das ❄️-Abzeichen verschwindet beim Auftauen. | `isFrozen`, `moveItem` |
+| R9 | Eine Bombe (`fx: 'bomb'`) auf einer fremden Sorte öffnet den Bomben-Dialog; danach startet das Level neu. | `wouldExplode` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
 
@@ -113,6 +113,8 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 | `#results-list` | Liste der Level im Dialog. Klick oder Enter wechselt zum Level. |
 | `#results-reset` | Setzt alle gespeicherten Ergebnisse zurück. |
 | `#results-close` | Schließt den Dialog. |
+| `#boom-dialog` | Dialog nach einer explodierten Bombe. |
+| `#boom-ok` | Schließt den Bomben-Dialog; das Level startet danach neu. |
 | `document.title` | `Level n – Tidy Game`. |
 
 Ein Zeigerdruck gilt ab 6 Pixeln Strecke als Ziehen (`DRAG_THRESHOLD`). Kürzer
