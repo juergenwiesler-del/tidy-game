@@ -62,20 +62,28 @@ die IP des Rechners, zum Beispiel `http://192.168.1.20:8000`.
 ## Prüfen
 
 ```bash
-python3 tools/check.py
+npm test
 ```
 
-Der Befehl prüft zwei Bereiche:
+Der Befehl ruft `python3 tools/check.py` auf. Er prüft drei Bereiche:
 
-- **Ohne Node:** `index.html` ist wohlgeformt. Alle IDs aus den Skripten
+- **Dateien:** `index.html` ist wohlgeformt. Alle IDs aus den Skripten
   existieren im HTML. Jede Klasse aus HTML und Skript hat eine CSS-Regel, und
   keine CSS-Regel ist übrig. Jede lokale Bild- und Dateireferenz existiert. Das
   Modul-Script ist eingebunden, und es gibt keine Debug-Reste.
-- **Mit Node:** alle Level sind lösbar, und die Schwierigkeit steigt
+- **Level:** alle Level sind lösbar, und die Schwierigkeit steigt
   (`node tools/levels.mjs`).
+- **Regeln:** `node --test tests/rules.test.js` prüft die reinen Funktionen aus
+  `src/rules.js`.
 
-Ohne Node auf dem Rechner läuft nur der erste Teil. Das Skript sagt das offen.
+Ohne Node auf dem Rechner läuft nur der Dateiteil. Das Skript sagt das offen.
 Exit-Code 0 heißt: alles gut.
+
+Die Prüfung startet Node ohne `LD_LIBRARY_PATH`. Eine fremde `libstdc++` bricht
+den Lauf sonst.
+
+Bei jedem Pull Request läuft derselbe Befehl in GitHub Actions. Der Workflow
+prüft auch sich selbst: Zwei eingebaute Fehler müssen auffallen.
 
 ## Aufbau
 
@@ -87,11 +95,16 @@ src/levels.js               die fünf Level als Daten
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/view.js                 zeichnet den Zustand ins DOM
 src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
+tests/rules.test.js         Tests der Regeln (node --test)
+specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
+docs/adrs/                  Architekturentscheidungen mit Begründung
 tools/levels.mjs            Solver und Level-Prüfung (braucht Node)
-tools/check.py              statische Prüfung, siehe oben
+tools/check.py              die Prüfung, siehe oben
 tools/add-item.py           holt ein Bild aus dem Emoji-Projekt
 assets/items/               Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
+.vibe/skills/vorpruefung/   Station für die Vorprüfung vor dem Pull Request
+.github/workflows/check.yml Prüfung bei jedem Pull Request
 package.json                sagt Node, dass src/ aus ES-Modulen besteht
 ```
 
@@ -118,6 +131,25 @@ die neue Fassung online:
 Weil die Projektseite unter einem Unterpfad liegt, bleiben alle Pfade in den
 Dateien **relativ** (`styles.css`, `src/main.js`). Absolute Pfade wie
 `/styles.css` würden dort ins Leere zeigen.
+
+## Wie eine Änderung entsteht
+
+Die Seite hat eine Kette und vier Tore:
+
+```text
+Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
+         →  Vorprüfung  →  Pull Request  →  Merge  →  Pages
+```
+
+- **Auftrag:** Ein Issue nach der Vorlage `.github/ISSUE_TEMPLATE/pbi.md` nennt
+  Direktive, Kontext, Abnahme und Nicht-Ziel.
+- **Spec:** `specs/game/spec.md` beschreibt den Soll-Zustand. Eine Änderung am
+  Verhalten beginnt dort.
+- **Prüfung:** `npm test` und die CI prüfen. Ohne grünen Lauf gibt es keinen
+  Pull Request.
+- **Vorprüfung:** Ein zweiter Agent liest den Diff gegen Spec, KISS, DRY und
+  YAGNI. Der Ablauf steht in `.vibe/skills/vorpruefung/SKILL.md`.
+- **Merge:** Entscheidet die Nutzerin. Pages veröffentlicht danach automatisch.
 
 ## Mitarbeit
 
