@@ -54,7 +54,7 @@ test('isWon zählt leere und fertige Fächer als gut', () => {
   assert.equal(isWon([[], []], 3), true);
 });
 
-test('movePiece legt die Sache oben ab', () => {
+test('movePiece hängt die Sache rechts an', () => {
   const bins = [[piece('p0', 'milch'), piece('p1', 'schoko')], [piece('p2', 'apfel')]];
   const next = movePiece(bins, 0, 0, 1);
 

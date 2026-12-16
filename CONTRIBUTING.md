@@ -16,11 +16,8 @@ Große Entscheidungen gehören als ADR in `docs/adrs/`.
    git switch -c feat/meine-änderung
    ```
 2. Änderung committen (siehe Commit-Nachrichten unten).
-3. Vorprüfung als Station: `.vibe/skills/vorpruefung/SKILL.md`. Ein zweiter
-   Agent liest den Diff gegen `main` und prüft die Maßstäbe aus `AGENTS.md`.
-   Jeder Fund wird behoben. Ein abgelehnter Fund gehört mit Begründung in die
-   Beschreibung. Ohne zweiten Agenten prüft der Agent den Diff selbst und sagt
-   es.
+3. Vorprüfung: Der Ablauf und die Maßstäbe stehen in `AGENTS.md`. Die Station
+   startet mit `.vibe/skills/vorpruefung/SKILL.md`.
 4. Prüfung laufen lassen: `python3 tools/check.py`.
 5. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash

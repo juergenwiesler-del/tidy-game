@@ -1,5 +1,5 @@
 // Die Regeln des Spiels: reine Funktionen, kein DOM, kein Zustand im Modul.
-// Ein Zug nimmt eine Sache aus einem Fach und legt sie oben auf ein anderes Fach.
+// Ein Zug nimmt eine Sache aus einem Fach und legt sie rechts an ein anderes.
 
 /**
  * Eine Sache. `id` bindet die Sache an ihr Bildelement, damit ein Umlegen die

@@ -20,7 +20,7 @@ veröffentlicht die Seite über GitHub Pages.
 | **Sorte** | Die Art einer Sache, zum Beispiel `milch`. Die Sorten stehen in `src/items.js`. |
 | **Fach** | Ein Platz im Regal. Ein Level hat sechs Fächer. |
 | **Level** | Ein Startzustand aus Fächern und Sorten, mit eigenem Namen. |
-| **Zug** | Eine Sache aus einem Fach nehmen und oben auf ein anderes Fach legen. |
+| **Zug** | Eine Sache aus einem Fach nehmen und rechts an ein anderes Fach legen. |
 | **fertig** | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. |
 | **gewonnen** | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. |
 
@@ -50,7 +50,7 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 | R2 | Ein Fach nimmt jede Sorte auf, solange ein Platz frei ist. | `hasSpace` |
 | R3 | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. | `isComplete` |
 | R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
-| R5 | Ein Zug legt die Sache oben auf das Zielfach. | `movePiece` |
+| R5 | Ein Zug legt die Sache rechts an das Zielfach. | `movePiece` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
