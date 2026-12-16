@@ -2,6 +2,9 @@
 
 ## Vor dem Bauen
 
+Ein Auftrag steht als Datei in `tasks/`, Vorlage `tasks/vorlage.md`. Er nennt
+Direktive, Abnahme und Nicht-Ziel.
+
 Eine Änderung am Verhalten beginnt in `specs/game/spec.md`. Die Spec nennt die
 Regeln, die Invarianten und den Vertrag der Oberfläche. Der Code folgt der Spec,
 nicht umgekehrt.

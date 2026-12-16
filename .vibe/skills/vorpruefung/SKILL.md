@@ -23,6 +23,7 @@ Lies diese Quellen, bevor du urteilst:
    Maßstäbe Spec, KISS, DRY und YAGNI.
 3. `git diff main...HEAD` — die Änderung.
 4. Die betroffenen Dateien ganz. Ein Diff zeigt keine Nachbarstellen.
+5. Der Auftrag in `tasks/`, wenn es einen gibt. Seine Abnahme ist ein Vertrag.
 
 ## Ablauf
 

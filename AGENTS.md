@@ -2,6 +2,17 @@
 
 Regeln für KI-Agenten in diesem Repository.
 
+## Karte
+
+Hier steht, was wo liegt.
+
+- `specs/game/spec.md` — der Soll-Zustand des Spiels.
+- `docs/adrs/` — Entscheidungen mit Begründung.
+- `tasks/` — Aufträge. Eine Datei je Auftrag, `PBI-NNN-kurztitel.md`, Vorlage:
+  `tasks/vorlage.md`.
+- `CONTRIBUTING.md` — der Ablauf für Menschen.
+- `.vibe/skills/vorpruefung/SKILL.md` — die Vorprüfung vor dem Pull Request.
+
 ## Sprache
 
 Nutze **ASD-STE100** (Simplified Technical English, Issue 9) für alle Texte:
@@ -107,6 +118,8 @@ Rahmen das gezogene Item zu. Die Zahlen stehen in `styles.css`.
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
+- Eine neue Anforderung wird zuerst eine Datei in `tasks/`. Der Auftrag nennt
+  Direktive, Abnahme und Nicht-Ziel.
 - Lies `specs/game/spec.md`, bevor du das Verhalten änderst.
 - Frage nach, wenn eine Angabe fehlt und das Ergebnis davon abhängt. Nenne die
   Optionen und deine Empfehlung.

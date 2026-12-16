@@ -99,6 +99,7 @@ tests/rules.test.js         Tests der Regeln (node --test)
 tests/app.test.js           Rauchtest: die Seite lädt und zeichnet Level 1
 specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
+tasks/                      Aufträge, eine Datei je Auftrag (Vorlage: vorlage.md)
 tools/levels.mjs            Solver und Level-Prüfung (braucht Node)
 tools/check.py              die Prüfung, siehe oben
 tools/add-type.py           holt ein Bild aus dem Emoji-Projekt
@@ -142,8 +143,8 @@ Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
          →  Vorprüfung  →  Pull Request  →  Merge  →  Pages
 ```
 
-- **Auftrag:** Ein Issue nach der Vorlage `.github/ISSUE_TEMPLATE/pbi.md` nennt
-  Direktive, Kontext, Abnahme und Nicht-Ziel.
+- **Auftrag:** Eine Datei in `tasks/` nennt Direktive, Kontext, Abnahme und
+  Nicht-Ziel. Die Vorlage liegt in `tasks/vorlage.md`.
 - **Spec:** `specs/game/spec.md` beschreibt den Soll-Zustand. Eine Änderung am
   Verhalten beginnt dort.
 - **Prüfung:** `python3 tools/check.py` und die CI prüfen. Ohne grünen Lauf gibt
