@@ -18,7 +18,9 @@
   --accent: #d97a2b;
   --text-on-good: #ffffff;
   --good: #4d9668;
-  --radius: 22px;
+  --radius: 16px;
+  /* Ecken der Fächer und der Knöpfe */
+  --niche: 8px;
   /* Glanzkante und Schattenkante der hellen Knöpfe */
   --pill-inset: inset 0 1px 0 #ffffff, inset 0 -2px 3px rgb(170 130 90 / 28%);
 }
@@ -113,7 +115,7 @@ body {
   height: 1.9rem;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--niche);
   background: linear-gradient(180deg, #fffdf6 0%, #f0e0c6 100%);
   color: var(--ink-strong);
   font: inherit;
@@ -137,7 +139,7 @@ body {
   font-weight: 800;
   font-size: 0.82rem;
   padding: 0.28rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--niche);
   background: linear-gradient(180deg, #fff9ec 0%, #f2e3c8 100%);
   color: #83552a;
   box-shadow:
@@ -156,9 +158,9 @@ body {
 .shelf {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 20px;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border-radius: 12px;
   background:
     repeating-linear-gradient(90deg, rgb(120 80 40 / 7%) 0 5px, transparent 5px 13px),
     linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 45%, var(--wood-dark) 100%);
@@ -176,7 +178,7 @@ body {
   min-width: 0;
   min-height: 5.6rem;
   padding: 0.4rem 0.4rem 0.55rem;
-  border-radius: 11px;
+  border-radius: var(--niche);
   background: linear-gradient(180deg, var(--bin-top) 0%, var(--bin-bottom) 100%);
   box-shadow:
     inset 0 7px 10px rgb(150 110 65 / 26%),
@@ -288,7 +290,7 @@ body {
 .reset {
   padding: 0.45rem 0.9rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--niche);
   background: linear-gradient(180deg, #ffffff 0%, #f0e0c6 100%);
   color: var(--ink-strong);
   font: inherit;
@@ -308,7 +310,7 @@ body {
 .done {
   margin: 0;
   padding: 0.6rem 0.9rem;
-  border-radius: 14px;
+  border-radius: var(--niche);
   background: linear-gradient(180deg, #6bb287 0%, var(--good) 60%, #3d7c54 100%);
   color: var(--text-on-good);
   font-weight: 800;
