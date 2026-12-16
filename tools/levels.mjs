@@ -1,15 +1,14 @@
 // Prüft alle Level ohne Browser. Aufruf: node tools/levels.mjs
 //
 // Zwei Aussagen pro Level:
-// 1. Das Level ist lösbar. Der Beweis nimmt nur die oberste Sache eines Fachs.
-//    Diese Regel ist enger als das Spiel, das jede Sache erlaubt. Was so lösbar
-//    ist, ist auch im Spiel lösbar.
-// 2. Die Schwierigkeit steigt. Sie ist die Länge der kürzesten Lösung unter
-//    dieser engen Regel. Der Wert ist klein zu rechnen und streng vergleichbar.
+// 1. Das Level ist lösbar. Die Suche nutzt die echte Regel des Spiels: jede
+//    Sache eines offenen Fachs ist greifbar, ein fertiges Fach gibt nichts her.
+//    Ein Fund ist also im Spiel nachziehbar.
+// 2. Die Schwierigkeit steigt. Sie ist die Länge der kürzesten Lösung.
 
 import { ITEMS } from '../src/items.js';
 import { LEVELS } from '../src/levels.js';
-import { accepts, createBins, isComplete, isWon } from '../src/rules.js';
+import { accepts, createBins, isComplete, isGrabbable, isWon } from '../src/rules.js';
 
 /** Der Schlüssel eines Zustands. Die Reihenfolge der Fächer zählt nicht. */
 function key(bins) {
@@ -20,7 +19,8 @@ function key(bins) {
 }
 
 /**
- * Die kürzeste Lösung, wenn nur die oberste Sache ziehbar ist, oder null.
+ * Die kürzeste Lösung in Zügen, oder null. Die Suche geht Zug für Zug in die
+ * Breite. Der erste Treffer ist damit die kürzeste Lösung.
  * @param {{ capacity: number, bins: string[][] }} level
  */
 function shortest(level) {
@@ -39,28 +39,30 @@ function shortest(level) {
     for (const bins of frontier) {
       for (let from = 0; from < bins.length; from += 1) {
         const source = bins[from];
-        if (source.length === 0 || isComplete(source, capacity)) continue;
+        if (!isGrabbable(source, capacity)) continue;
 
-        const at = source.length - 1;
-        const piece = source[at];
-        const uniform = source.every((other) => other.type === piece.type);
+        // Jede Sache des Fachs ist greifbar, nicht nur die oberste.
+        for (let at = 0; at < source.length; at += 1) {
+          const piece = source[at];
+          const uniform = source.every((other) => other.type === piece.type);
 
-        for (let to = 0; to < bins.length; to += 1) {
-          if (to === from) continue;
-          const target = bins[to];
-          if (!accepts(target, piece.type, capacity)) continue;
-          // Eine reine Sorte in ein leeres Fach zu legen bringt keinen Gewinn.
-          if (target.length === 0 && uniform) continue;
+          for (let to = 0; to < bins.length; to += 1) {
+            if (to === from) continue;
+            const target = bins[to];
+            if (!accepts(target, piece.type, capacity)) continue;
+            // Eine reine Sorte in ein leeres Fach zu legen bringt keinen Gewinn.
+            if (target.length === 0 && uniform) continue;
 
-          const child = bins.map((bin) => bin.slice());
-          child[from].pop();
-          child[to].push(piece);
+            const child = bins.map((bin) => bin.slice());
+            child[from].splice(at, 1);
+            child[to].push(piece);
 
-          const nextKey = key(child);
-          if (seen.has(nextKey)) continue;
-          seen.add(nextKey);
-          if (isWon(child, capacity)) return depth;
-          next.push(child);
+            const nextKey = key(child);
+            if (seen.has(nextKey)) continue;
+            seen.add(nextKey);
+            if (isWon(child, capacity)) return depth;
+            next.push(child);
+          }
         }
       }
     }
