@@ -19,10 +19,9 @@ Das Zielfach bekommt einen grünen Rand, wenn es die Sache aufnimmt. Nimmt das
 Fach die Sache nicht auf, schüttelt es sich kurz. Liegt die Sache über keinem
 Fach, gleitet sie zurück.
 
-Ein Fach nimmt nur die gleiche Sorte auf. Oben liegt entweder nichts oder die
-gleiche Sorte. Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält.
-Es wird grün und nimmt nichts mehr an. Sind alle Sorten fertig, meldet das Spiel
-das Ende des Levels.
+Ein Fach nimmt jede Sorte auf, solange Platz frei ist. Ein Fach ist fertig, wenn
+es voll ist und nur eine Sorte enthält. Es wird grün und nimmt nichts mehr an.
+Sind alle Sorten fertig, meldet das Spiel das Ende des Levels.
 
 Links und rechts vom Level-Namen stehen zwei Pfeile. Damit wechselst du das
 Level in beide Richtungen. Der Wechsel läuft im Kreis: nach Level 5 kommt
@@ -40,9 +39,10 @@ Es gibt keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
 | 4     | Große Fächer   | 5      | 4              | 6      |
 | 5     | Voller Schrank | 5      | 4              | 6      |
 
-Die Schwierigkeit steigt von Level zu Level. `tools/levels.mjs` rechnet die
-kürzeste Lösung jedes Levels aus und prüft die Reihenfolge. Das Werkzeug prüft
-auch, ob jede Sorte genau einmal in ein Fach passt.
+Die Schwierigkeit steigt von Level zu Level. `tools/levels.mjs` baut für jedes
+Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist das
+Level lösbar. Das Werkzeug prüft auch, ob jede Sorte genau einmal in ein Fach
+passt, und ob die Zahl der wandernden Sachen steigt.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
 Fächern, von unten nach oben. Die letzte Sorte liegt oben.

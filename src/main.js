@@ -4,7 +4,7 @@
 
 import { ITEMS } from './items.js';
 import { LEVELS } from './levels.js';
-import { createBins, accepts, isComplete, isGrabbable, isWon, movePiece } from './rules.js';
+import { createBins, hasSpace, isComplete, isGrabbable, isWon, movePiece } from './rules.js';
 import { mount, paint, markOver, shake, binAt } from './view.js';
 
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
@@ -82,12 +82,11 @@ function endDrag() {
 /**
  * Hebt das Fach unter dem Zeiger hervor, wenn es die Sache aufnimmt.
  * @param {{ x: number, y: number }} point
- * @param {string} type
  * @param {number} from
  */
-function markTarget(point, type, from) {
+function markTarget(point, from) {
   const target = binAt(point);
-  const fits = target !== -1 && target !== from && accepts(bins[target], type, current.capacity);
+  const fits = target !== -1 && target !== from && hasSpace(bins[target], current.capacity);
   markOver(fits ? target : -1);
 }
 
@@ -139,7 +138,7 @@ document.addEventListener('pointermove', (event) => {
   }
 
   drag.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(-2deg)`;
-  markTarget({ x: event.clientX, y: event.clientY }, drag.type, drag.from);
+  markTarget({ x: event.clientX, y: event.clientY }, drag.from);
 });
 
 document.addEventListener('pointerup', (event) => {
@@ -151,9 +150,9 @@ document.addEventListener('pointerup', (event) => {
 
   if (target === -1 || target === from) return;
 
-  if (!accepts(bins[target], type, current.capacity)) {
+  if (!hasSpace(bins[target], current.capacity)) {
     shake(target);
-    say(`Fach ${target + 1} nimmt ${ITEMS[type].name} nicht auf.`);
+    say(`Fach ${target + 1} ist voll.`);
     return;
   }
 

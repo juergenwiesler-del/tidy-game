@@ -1,76 +1,108 @@
 // Prüft alle Level ohne Browser. Aufruf: node tools/levels.mjs
 //
-// Zwei Aussagen pro Level:
-// 1. Das Level ist lösbar. Die Suche nutzt die echte Regel des Spiels: jede
-//    Sache eines offenen Fachs ist greifbar, ein fertiges Fach gibt nichts her.
-//    Ein Fund ist also im Spiel nachziehbar.
-// 2. Die Schwierigkeit steigt. Sie ist die Länge der kürzesten Lösung.
+// Drei Aussagen pro Level:
+// 1. Die Daten stimmen. Jede Sorte kommt genau `capacity`-mal vor, und kein
+//    Fach ist am Start schon fertig.
+// 2. Das Level ist lösbar. Das Werkzeug baut eine Zugfolge und spielt sie mit
+//    den echten Regeln nach. Der letzte Zustand muss gewonnen sein.
+// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Sachen, die das
+//    Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf, also gibt es eine
+//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Sachen müssen
+//    wandern.
 
 import { ITEMS } from '../src/items.js';
 import { LEVELS } from '../src/levels.js';
-import { accepts, createBins, isComplete, isGrabbable, isWon } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isWon, movePiece } from '../src/rules.js';
 
-/** Der Schlüssel eines Zustands. Die Reihenfolge der Fächer zählt nicht. */
-function key(bins) {
-  return bins
-    .map((bin) => bin.map((piece) => piece.type).join(' '))
-    .sort()
-    .join('|');
+/** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
+const MOVE_LIMIT = 1000;
+
+/**
+ * Sucht die günstigste Zuordnung Sorte → Fach. Jede Sorte bekommt genau ein
+ * Fach. Die Kosten sind die Zahl der Sachen, die dafür wandern müssen.
+ * @param {{ capacity: number, bins: string[][] }} level
+ * @returns {{ cost: number, home: Map<string, number> }}
+ */
+function bestHome(level) {
+  const types = [...new Set(level.bins.flat())];
+  const perType = new Map(
+    types.map((type) => [type, level.bins.map((bin) => bin.filter((value) => value === type).length)]),
+  );
+
+  let best = null;
+  const used = new Set();
+  const home = new Map();
+
+  const walk = (index, cost) => {
+    if (best !== null && cost >= best.cost) return;
+    if (index === types.length) {
+      best = { cost, home: new Map(home) };
+      return;
+    }
+    const type = types[index];
+    for (let bin = 0; bin < level.bins.length; bin += 1) {
+      if (used.has(bin)) continue;
+      used.add(bin);
+      home.set(type, bin);
+      walk(index + 1, cost + (level.capacity - perType.get(type)[bin]));
+      home.delete(type);
+      used.delete(bin);
+    }
+  };
+
+  walk(0, 0);
+  return best;
 }
 
 /**
- * Die kürzeste Lösung in Zügen, oder null. Die Suche geht Zug für Zug in die
- * Breite. Der erste Treffer ist damit die kürzeste Lösung.
+ * Baut eine Zugfolge bis zum Sieg und gibt sie zurück. Zuerst wandert jede
+ * Sache, die im falschen Fach liegt, direkt nach Hause. Stecken alle zu Hause
+ * fest, dann bricht ein Zwischenzug den Kreislauf auf.
  * @param {{ capacity: number, bins: string[][] }} level
+ * @param {Map<string, number>} home
  */
-function shortest(level) {
-  const { capacity } = level;
-  const start = createBins(level);
-  if (isWon(start, capacity)) return 0;
+function buildSolution(level, home) {
+  const capacity = level.capacity;
+  let bins = createBins(level);
+  const moves = [];
 
-  const seen = new Set([key(start)]);
-  let frontier = [start];
-  let depth = 0;
+  while (!isWon(bins, capacity)) {
+    if (moves.length > MOVE_LIMIT) throw new Error('kein Ende gefunden');
 
-  while (frontier.length > 0) {
-    depth += 1;
-    const next = [];
-
-    for (const bins of frontier) {
-      for (let from = 0; from < bins.length; from += 1) {
-        const source = bins[from];
-        if (!isGrabbable(source, capacity)) continue;
-
-        // Jede Sache des Fachs ist greifbar, nicht nur die oberste.
-        for (let at = 0; at < source.length; at += 1) {
-          const piece = source[at];
-          const uniform = source.every((other) => other.type === piece.type);
-
-          for (let to = 0; to < bins.length; to += 1) {
-            if (to === from) continue;
-            const target = bins[to];
-            if (!accepts(target, piece.type, capacity)) continue;
-            // Eine reine Sorte in ein leeres Fach zu legen bringt keinen Gewinn.
-            if (target.length === 0 && uniform) continue;
-
-            const child = bins.map((bin) => bin.slice());
-            child[from].splice(at, 1);
-            child[to].push(piece);
-
-            const nextKey = key(child);
-            if (seen.has(nextKey)) continue;
-            seen.add(nextKey);
-            if (isWon(child, capacity)) return depth;
-            next.push(child);
-          }
-        }
+    // Ein Zug nach Hause bringt immer einen Schritt weiter.
+    let moved = false;
+    for (let from = 0; from < bins.length && !moved; from += 1) {
+      const source = bins[from];
+      if (isComplete(source, capacity)) continue;
+      for (let at = 0; at < source.length; at += 1) {
+        const to = home.get(source[at].type);
+        if (to === from || !hasSpace(bins[to], capacity)) continue;
+        bins = movePiece(bins, from, at, to);
+        moves.push({ from, at, to });
+        moved = true;
+        break;
       }
     }
+    if (moved) continue;
 
-    frontier = next;
+    // Kein Weg nach Hause frei: eine fremde Sache weicht ins nächste Fach aus.
+    let broken = false;
+    for (let from = 0; from < bins.length && !broken; from += 1) {
+      const source = bins[from];
+      if (isComplete(source, capacity) || source.length === 0) continue;
+      const at = source.findIndex((piece) => home.get(piece.type) !== from);
+      if (at < 0) continue;
+      const to = bins.findIndex((bin, index) => index !== from && hasSpace(bin, capacity));
+      if (to < 0) continue;
+      bins = movePiece(bins, from, at, to);
+      moves.push({ from, at, to });
+      broken = true;
+    }
+
+    if (!broken) throw new Error(`Level ${level.name}: kein Zug möglich, aber nicht gewonnen`);
   }
 
-  return null;
+  return moves;
 }
 
 /**
@@ -119,33 +151,35 @@ function pad(value, width) {
 const problems = [];
 LEVELS.forEach((level, index) => problems.push(...checkLevel(level, index)));
 
-const results = LEVELS.map((level, index) => ({
-  index,
-  level,
-  moves: problems.length === 0 ? shortest(level) : null,
-}));
+const results = [];
+if (problems.length === 0) {
+  LEVELS.forEach((level, index) => {
+    try {
+      const { cost, home } = bestHome(level);
+      const moves = buildSolution(level, home);
+      results.push({ index, level, cost, moves: moves.length });
+    } catch (error) {
+      problems.push(`Level ${index + 1}: ${error.message}`);
+    }
+  });
+}
 
 let last = 0;
-for (const { index, level, moves } of results) {
-  if (problems.length > 0) break;
+for (const { index, level, cost, moves } of results) {
   const types = new Set(level.bins.flat()).size;
-
-  if (moves === null) {
-    problems.push(`Level ${index + 1}: keine Lösung gefunden`);
-    break;
-  }
-  if (moves <= last) {
+  if (cost <= last) {
     problems.push(
-      `Level ${index + 1}: ${moves} Züge. Level ${index} braucht ${last}. Das ist nicht schwerer.`,
+      `Level ${index + 1}: ${cost} Sachen müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
     );
     break;
   }
-  last = moves;
+  last = cost;
 
   console.log(
     `OK  Level ${index + 1}  ${level.name.padEnd(16)}` +
       `${pad(types, 2)} Sorten  ${pad(level.capacity, 2)} Plätze  ` +
-      `${pad(level.bins.length, 2)} Fächer  ${pad(moves, 3)} Züge`,
+      `${pad(level.bins.length, 2)} Fächer  ` +
+      `${pad(cost, 2)} wandern  ${pad(moves, 2)} Züge`,
   );
 }
 

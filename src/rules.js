@@ -19,15 +19,13 @@ export function createBins(level) {
 }
 
 /**
- * Nimmt ein Fach diese Sorte auf? Platz muss frei sein, und oben liegt entweder
- * nichts oder die gleiche Sorte.
+ * Nimmt ein Fach diese Sache auf? Jedes Fach nimmt jede Sorte auf, solange
+ * Platz frei ist.
  * @param {Piece[]} bin
- * @param {string} type
  * @param {number} capacity
  */
-export function accepts(bin, type, capacity) {
-  const last = bin[bin.length - 1];
-  return bin.length < capacity && (!last || last.type === type);
+export function hasSpace(bin, capacity) {
+  return bin.length < capacity;
 }
 
 /**
