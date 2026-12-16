@@ -8,7 +8,7 @@ Auslöser, Issue-Bezug oder behobener Fehler.
 
 ## Wie geprüft
 
-- Befehl: `npm test`
+- Befehl: `python3 tools/check.py`
 - Ergebnis:
 
 ## Vorprüfung

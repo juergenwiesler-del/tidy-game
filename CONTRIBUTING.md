@@ -17,11 +17,11 @@ Große Entscheidungen gehören als ADR in `docs/adrs/`.
    ```
 2. Änderung committen (siehe Commit-Nachrichten unten).
 3. Vorprüfung als Station: `.vibe/skills/vorpruefung/SKILL.md`. Ein zweiter
-   Agent liest den Diff gegen `main` und prüft vier Maßstäbe: Spec, KISS, DRY
-   und YAGNI. Jeder Fund wird behoben. Ein abgelehnter Fund gehört mit
-   Begründung in die Beschreibung. Ohne zweiten Agenten prüft der Agent den
-   Diff selbst und sagt es.
-4. Prüfung laufen lassen: `npm test` oder `python3 tools/check.py`.
+   Agent liest den Diff gegen `main` und prüft die Maßstäbe aus `AGENTS.md`.
+   Jeder Fund wird behoben. Ein abgelehnter Fund gehört mit Begründung in die
+   Beschreibung. Ohne zweiten Agenten prüft der Agent den Diff selbst und sagt
+   es.
+4. Prüfung laufen lassen: `python3 tools/check.py`.
 5. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash
    git push -u origin feat/meine-änderung
@@ -58,7 +58,7 @@ Die Vorlage `.github/pull_request_template.md` füllt die Abschnitte vor:
 
 ## Definition of Done
 
-- [ ] `npm test` läuft durch
+- [ ] `python3 tools/check.py` läuft durch
 - [ ] Spec und ADRs passen noch zum Verhalten
 - [ ] `README.md` stimmt noch mit der Einrichtung überein
 - [ ] keine Secrets, keine Debug-Ausgaben, keine fremden Änderungen im Diff

@@ -29,7 +29,7 @@ Lies diese Quellen, bevor du urteilst:
 1. Lies die Spec. Notiere die Regeln und Invarianten, die der Diff berührt.
 2. Lies den Diff. Prüfe jede geänderte Stelle gegen die Spec.
 3. Prüfe die vier Maßstäbe.
-4. Suche nach Fehlern, die `npm test` nicht findet: Stapelkontext,
+4. Suche nach Fehlern, die `python3 tools/check.py` nicht findet: Stapelkontext,
    Zeigerereignisse, Vorlesehilfe, deutsche Texte.
 5. Melde die Funde. Repariere nichts.
 

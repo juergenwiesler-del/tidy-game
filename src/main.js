@@ -21,7 +21,7 @@ const nameEl = document.querySelector('#level-name');
 /** Das laufende Level. Seine Nummer ist sein Platz in LEVELS. */
 let current = LEVELS[0];
 
-/** Der Spielzustand: ein Array je Fach, von unten nach oben. */
+/** Der Spielzustand: ein Array je Fach, von links nach rechts. */
 let bins = [];
 
 /** Das laufende Ziehen mit Zeiger, oder null. */

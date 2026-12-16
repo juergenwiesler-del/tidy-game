@@ -45,7 +45,7 @@ Level lösbar. Das Werkzeug prüft auch, ob jede Sorte genau einmal in ein Fach
 passt, und ob die Zahl der wandernden Sachen steigt.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
-Fächern, von unten nach oben. Die letzte Sorte liegt oben.
+Fächern, von links nach rechts. Die letzte Sorte liegt rechts.
 
 ## Lokal starten
 
@@ -62,10 +62,10 @@ die IP des Rechners, zum Beispiel `http://192.168.1.20:8000`.
 ## Prüfen
 
 ```bash
-npm test
+python3 tools/check.py
 ```
 
-Der Befehl ruft `python3 tools/check.py` auf. Er prüft drei Bereiche:
+Der Befehl prüft drei Bereiche:
 
 - **Dateien:** `index.html` ist wohlgeformt. Alle IDs aus den Skripten
   existieren im HTML. Jede Klasse aus HTML und Skript hat eine CSS-Regel, und
@@ -76,8 +76,8 @@ Der Befehl ruft `python3 tools/check.py` auf. Er prüft drei Bereiche:
 - **Regeln:** `node --test tests/rules.test.js` prüft die reinen Funktionen aus
   `src/rules.js`.
 
-Ohne Node auf dem Rechner läuft nur der Dateiteil. Das Skript sagt das offen.
-Exit-Code 0 heißt: alles gut.
+Exit-Code 0 heißt: alles gut. Fehlt Node auf dem Rechner, endet der Befehl mit
+einem Fehler. Er meldet dann nicht, dass alles gut ist.
 
 Die Prüfung startet Node ohne `LD_LIBRARY_PATH`. Eine fremde `libstdc++` bricht
 den Lauf sonst.
@@ -145,8 +145,8 @@ Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
   Direktive, Kontext, Abnahme und Nicht-Ziel.
 - **Spec:** `specs/game/spec.md` beschreibt den Soll-Zustand. Eine Änderung am
   Verhalten beginnt dort.
-- **Prüfung:** `npm test` und die CI prüfen. Ohne grünen Lauf gibt es keinen
-  Pull Request.
+- **Prüfung:** `python3 tools/check.py` und die CI prüfen. Ohne grünen Lauf gibt
+  es keinen Merge.
 - **Vorprüfung:** Ein zweiter Agent liest den Diff gegen Spec, KISS, DRY und
   YAGNI. Der Ablauf steht in `.vibe/skills/vorpruefung/SKILL.md`.
 - **Merge:** Entscheidet die Nutzerin. Pages veröffentlicht danach automatisch.

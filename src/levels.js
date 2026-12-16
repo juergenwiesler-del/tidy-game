@@ -1,5 +1,5 @@
 // Die Level als Daten. `bins` beschreibt den Start: ein Array je Fach, von
-// unten nach oben. Die letzte Sorte liegt oben. Jede Sorte kommt genau
+// links nach rechts. Die letzte Sorte liegt rechts. Jede Sorte kommt genau
 // `capacity`-mal vor, damit ein Fach genau eine Sorte aufnehmen kann.
 
 export const LEVELS = [

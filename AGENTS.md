@@ -54,8 +54,7 @@ Wenn die Nutzerin einen Pull Request will:
 
 ## Vor dem Commit
 
-- Lasse die Prüfung laufen: `python3 tools/check.py`. `npm test` ruft denselben
-  Befehl auf.
+- Lasse die Prüfung laufen: `python3 tools/check.py`.
 - Lies `git diff`. Entferne Debug-Ausgaben und auskommentierte Blöcke. Wenn ein
   Skript Text ersetzt hat, lies den Diff danach erneut. Ein Austausch kann
   Nachbarstellen treffen.
@@ -101,13 +100,14 @@ Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
 - Eine Probeseite mit dem CSS und einem Bild mit der Klasse `piece dragging`
   zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt die
   Sache dorthin, wo der Zeiger sie hält.
-- `npm` scheitert in der Sandbox an `GLIBCXX ... not found`, weil
-  `LD_LIBRARY_PATH` auf eine fremde `libstdc++` zeigt. `python3 tools/check.py`
-  startet Node ohne diese Variablen. Nutze deshalb diesen Befehl.
+- Ein direkter Node-Aufruf scheitert in der Sandbox an `GLIBCXX ... not found`,
+  weil `LD_LIBRARY_PATH` auf eine fremde `libstdc++` zeigt. Nutze deshalb
+  `python3 tools/check.py`. Der Befehl startet Node ohne diese Variablen.
 
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
+- Lies `specs/game/spec.md`, bevor du das Verhalten änderst.
 - Frage nach, wenn eine Angabe fehlt und das Ergebnis davon abhängt. Nenne die
   Optionen und deine Empfehlung.
 - Übernimm die vorhandene Struktur und die Konventionen.

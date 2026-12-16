@@ -34,7 +34,7 @@ Ein Level steht in `src/levels.js`:
 
 - `name` ist der Name in der Kopfzeile.
 - `capacity` ist die Zahl der Plätze je Fach. Erlaubt sind 3 und 4.
-- `bins` ist ein Array je Fach, von unten nach oben. Die letzte Sorte liegt oben.
+- `bins` ist ein Array je Fach, von links nach rechts. Die letzte Sorte liegt rechts.
 
 Der Spielzustand ist ein Array von Fächern. Eine Sache im Zustand hat die Form
 `{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält die Sache
@@ -61,6 +61,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 
 | Invariante | Prüfung |
 | --- | --- |
+| Die Kapazität eines Levels ist 3 oder 4. | `tools/levels.mjs` |
 | Jede Sorte kommt in einem Level genau `capacity`-mal vor. | `tools/levels.mjs` |
 | Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
@@ -69,8 +70,9 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
 | Jede Dateireferenz existiert. | `tools/check.py` |
 
-Alle Prüfungen laufen mit `npm test`. Die CI startet denselben Befehl bei jedem
-Pull Request.
+Alle Prüfungen laufen mit `python3 tools/check.py`. Die CI startet denselben
+Befehl bei jedem Pull Request. Fehlt Node, endet die Prüfung mit einem Fehler.
+Sie meldet dann nicht, dass alles gut ist.
 
 ## Oberfläche
 
@@ -108,7 +110,7 @@ Das Level läuft im Kreis. Nach dem letzten Level kommt das erste.
 - Keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
 - Kein gespeicherter Fortschritt, kein Konto, kein Netzwerk.
 - Keine Level-Auswahl über die Adresse.
-- Kein `z-index` am Regal. Siehe ADR 0002.
+- Kein `z-index` an `.bin` oder `.bin-items`. Siehe ADR 0002.
 
 ## Diese Spec ändern
 

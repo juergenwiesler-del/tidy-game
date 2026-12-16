@@ -24,7 +24,7 @@ Kopie wird alt, sobald die Spec sich ändert.
 
 Jeder Punkt muss prüfbar sein. Ein Agent liest diese Liste als Vertrag.
 
-- [ ] `npm test` endet mit Exit-Code 0.
+- [ ] `python3 tools/check.py` endet mit Exit-Code 0.
 - [ ]
 
 ## Nicht-Ziel
