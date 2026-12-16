@@ -282,7 +282,7 @@ body {
 }
 
 /* Das gezogene Item liegt mit z-index 5 über den Brettern (z-index 2). Die
-   Regel für ihre Vorfahren steht in den Projektregeln, Abschnitt Regal. */
+   Regel für seine Vorfahren steht in den Projektregeln, Abschnitt Regal. */
 .item.dragging {
   z-index: 5;
   cursor: grabbing;

@@ -5,9 +5,9 @@
 //    Fach ist am Start schon fertig.
 // 2. Das Level ist lösbar. Das Werkzeug baut eine Zugfolge und spielt sie mit
 //    den echten Regeln nach. Der letzte Zustand muss gewonnen sein.
-// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Sachen, die das
+// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Items, die das
 //    Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf, also gibt es eine
-//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Sachen müssen
+//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Items müssen
 //    wandern.
 
 import { TYPES } from '../src/types.js';
@@ -19,7 +19,7 @@ const MOVE_LIMIT = 1000;
 
 /**
  * Sucht die günstigste Zuordnung Sorte → Fach. Jede Sorte bekommt genau ein
- * Fach. Die Kosten sind die Zahl der Sachen, die dafür wandern müssen.
+ * Fach. Die Kosten sind die Zahl der Items, die dafür wandern müssen.
  * @param {{ capacity: number, bins: string[][] }} level
  * @returns {{ cost: number, home: Map<string, number> }}
  */
@@ -55,8 +55,8 @@ function bestHome(level) {
 }
 
 /**
- * Baut eine Zugfolge bis zum Sieg und gibt sie zurück. Zuerst wandert jede
- * Sache, die im falschen Fach liegt, direkt nach Hause. Stecken alle zu Hause
+ * Baut eine Zugfolge bis zum Sieg und gibt sie zurück. Zuerst wandert jedes
+ * Item, das im falschen Fach liegt, direkt nach Hause. Stecken alle zu Hause
  * fest, dann bricht ein Zwischenzug den Kreislauf auf.
  * @param {{ capacity: number, bins: string[][] }} level
  * @param {Map<string, number>} home
@@ -85,7 +85,7 @@ function buildSolution(level, home) {
     }
     if (moved) continue;
 
-    // Kein Weg nach Hause frei: eine fremde Sache weicht ins nächste Fach aus.
+    // Kein Weg nach Hause frei: ein fremdes Item weicht ins nächste Fach aus.
     let broken = false;
     for (let from = 0; from < bins.length && !broken; from += 1) {
       const source = bins[from];
@@ -121,7 +121,7 @@ function checkLevel(level, index) {
   const counts = new Map();
   level.bins.forEach((bin, at) => {
     if (bin.length > level.capacity) {
-      problems.push(`${label}: Fach ${at + 1} hat mehr Sachen als Plätze`);
+      problems.push(`${label}: Fach ${at + 1} hat mehr Items als Plätze`);
     }
     for (const type of bin) counts.set(type, (counts.get(type) ?? 0) + 1);
   });
@@ -173,7 +173,7 @@ for (const { index, level, cost, moves } of results) {
   const types = new Set(level.bins.flat()).size;
   if (cost <= last) {
     problems.push(
-      `Level ${index + 1}: ${cost} Sachen müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
+      `Level ${index + 1}: ${cost} Items müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
     );
     break;
   }
