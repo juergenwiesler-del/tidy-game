@@ -1,6 +1,6 @@
 /* Tidy Game. Kein Framework, keine Abhängigkeiten.
 
-   Helles Holzregal: warmer Rahmen, helle Fächer, weiche Schatten.
+   Helles Holzregal: warmer Rahmen, helle Fächer, kurze harte Schatten.
    Ein Fach nimmt eine Sorte auf. Die Zahl der Plätze kommt aus den Level-Daten:
    das Merkmal data-slots am Regal wählt das Raster. Die Sachen sind 3D-Bilder. */
 
@@ -10,17 +10,17 @@
   --ink-strong: #7a4a24;
   --wall-top: #fdf7ec;
   --wall-bottom: #eee0cd;
-  --wood-light: #e6c08c;
+  --wood-light: #d8a460;
   --wood: #cb9251;
   --wood-dark: #9f6b33;
   --bin-top: #fdf7ec;
-  --bin-bottom: #f1e4cf;
+  --bin-bottom: #f8f1e5;
   --accent: #d97a2b;
   --text-on-good: #ffffff;
   --good: #4d9668;
-  --radius: 16px;
+  --radius: 6px;
   /* Ecken der Fächer und der Knöpfe */
-  --niche: 8px;
+  --niche: 4px;
   /* Glanzkante und Schattenkante der hellen Knöpfe */
   --pill-inset: inset 0 1px 0 #ffffff, inset 0 -2px 3px rgb(170 130 90 / 28%);
 }
@@ -77,10 +77,8 @@ body {
   border-radius: var(--radius);
   background: linear-gradient(168deg, #fffefa 0%, #fbf3e6 55%, #f2e6d3 100%);
   box-shadow:
-    inset 0 3px 0 rgb(255 255 255 / 90%),
-    inset 0 -10px 20px rgb(170 130 90 / 14%),
-    0 16px 28px -12px rgb(110 75 45 / 35%),
-    0 4px 8px rgb(110 75 45 / 12%);
+    inset 0 0 0 1px rgb(170 130 90 / 28%),
+    0 10px 16px -12px rgb(110 75 45 / 45%);
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
@@ -158,16 +156,15 @@ body {
 .shelf {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7rem;
-  padding: 0.7rem;
-  border-radius: 12px;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  border-radius: var(--niche);
   background:
     repeating-linear-gradient(90deg, rgb(120 80 40 / 7%) 0 5px, transparent 5px 13px),
     linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 45%, var(--wood-dark) 100%);
   box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 55%),
     inset 0 -3px 0 rgb(110 70 35 / 30%),
-    0 10px 18px -8px rgb(110 75 45 / 45%);
+    inset 0 0 0 1px rgb(110 70 35 / 35%);
 }
 
 /* Ein Fach: helle Nische, unten die Regalkante */
@@ -176,14 +173,14 @@ body {
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  min-height: 5.6rem;
-  padding: 0.4rem 0.4rem 0.55rem;
+  min-height: 4.8rem;
+  padding: 0.2rem 0.2rem 0.3rem;
   border-radius: var(--niche);
   background: linear-gradient(180deg, var(--bin-top) 0%, var(--bin-bottom) 100%);
   box-shadow:
-    inset 0 7px 10px rgb(150 110 65 / 26%),
-    inset 0 -4px 0 rgb(255 255 255 / 85%),
-    0 1px 0 rgb(255 255 255 / 70%);
+    inset 0 2px 0 rgb(150 110 65 / 24%),
+    inset 0 -3px 0 rgb(160 120 75 / 20%),
+    inset 0 0 0 1px rgb(150 110 65 / 32%);
   touch-action: manipulation;
   transition:
     box-shadow 150ms ease,
@@ -197,7 +194,7 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
-  gap: 0.15rem;
+  gap: 0;
   width: 100%;
 }
 
@@ -207,11 +204,11 @@ body {
 
 .piece {
   position: relative;
-  width: 100%;
-  max-width: 3.6rem;
+  /* Etwas breiter als die Rasterspalte. So stehen die Sachen dicht an dicht. */
+  width: 110%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 4px 4px rgb(90 60 30 / 30%));
+  filter: drop-shadow(0 3px 0 rgb(90 60 30 / 30%));
   transition: transform 140ms ease;
   -webkit-touch-callout: none;
   /* Jede Sache eines offenen Fachs ist greifbar. Ohne touch-action: none
@@ -232,32 +229,30 @@ body {
   cursor: grabbing;
   pointer-events: none;
   transition: none;
-  filter: drop-shadow(0 10px 10px rgb(90 60 30 / 40%));
+  filter: drop-shadow(0 6px 2px rgb(90 60 30 / 35%));
 }
 
 /* Fertiges Fach: lauter gleiche Sachen, grün markiert */
 .bin.complete {
   background: linear-gradient(180deg, #eef7ea 0%, #d9efd9 100%);
   box-shadow:
-    inset 0 7px 10px rgb(70 120 85 / 18%),
-    inset 0 0 0 2px rgb(77 150 104 / 45%),
-    0 1px 0 rgb(255 255 255 / 70%);
+    inset 0 2px 0 rgb(70 120 85 / 20%),
+    inset 0 0 0 2px rgb(77 150 104 / 45%);
 }
 
 /* Ziel unter dem Zeiger: dieses Fach nimmt die Sache auf */
 .bin.over {
   background: linear-gradient(180deg, #fffdf4 0%, #f1e7ce 100%);
   box-shadow:
-    inset 0 7px 10px rgb(150 110 65 / 16%),
-    0 0 0 3px var(--good),
-    0 8px 16px -4px rgb(60 120 85 / 40%);
+    inset 0 2px 0 rgb(150 110 65 / 18%),
+    0 0 0 3px var(--good);
 }
 
 /* Abgewiesen: kurzes Schütteln */
 .bin.nope {
   animation: nope 300ms ease;
   box-shadow:
-    inset 0 7px 10px rgb(150 110 65 / 26%),
+    inset 0 2px 0 rgb(150 110 65 / 26%),
     0 0 0 3px #c25443;
 }
 
@@ -344,10 +339,6 @@ body {
 @media (min-width: 30rem) {
   .shelf {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .piece {
-    max-width: 3.8rem;
   }
 
   .shell {
