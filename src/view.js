@@ -32,7 +32,6 @@ export function mount(level) {
     const bin = document.createElement('div');
     bin.classList.add('bin');
     bin.dataset.index = String(index);
-    // Die Fächer sind reine Behälter. Sie lassen sich nicht mit der Tastatur bedienen.
     bin.setAttribute('role', 'listitem');
     const items = document.createElement('span');
     items.classList.add('bin-items');

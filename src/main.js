@@ -10,10 +10,9 @@ import { mount, paint, markOver, shake, binAt } from './view.js';
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
 const DRAG_THRESHOLD = 6;
 
-const WIN = 'Fertig! Jede Sorte hat ein eigenes Fach.';
-
 const shelfEl = document.querySelector('#shelf');
 const statusEl = document.querySelector('#status');
+const doneEl = document.querySelector('#done');
 const resetEl = document.querySelector('#reset');
 const prevEl = document.querySelector('#prev');
 const nextEl = document.querySelector('#next');
@@ -48,7 +47,8 @@ function draw() {
  * @param {number} binIndex
  */
 function announce(text, binIndex) {
-  if (isWon(bins, current.capacity)) say(WIN);
+  // Den Satz für den Sieg trägt die Seite. So steht er an einer Stelle.
+  if (isWon(bins, current.capacity)) say(doneEl.textContent.trim());
   else if (isComplete(bins[binIndex], current.capacity)) say(`Fach ${binIndex + 1} ist fertig.`);
   else say(text);
 }
