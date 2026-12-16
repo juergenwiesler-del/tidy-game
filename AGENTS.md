@@ -71,6 +71,25 @@ https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/<Name>/3D
 Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
 `assets/CREDITS.md` ein.
 
+## Regal
+
+Das Regal ist ein Stapelkontext. Ein Stapelkontext bestimmt, welche Elemente
+vor anderen erscheinen. Trage keinen `z-index` an `.bin` oder `.bin-items` ein.
+Ein `z-index` am Vorfahr begrenzt die Sache auf diesen Stapel. Dann deckt der
+Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
+
+## Umgebung
+
+- Die Sandbox startet `google-chrome` headless. Die Nutzerin muss den Start
+  freigeben. Beispiel:
+  `google-chrome --headless --screenshot=bild.png --window-size=660,430 file:///pfad/seite.html`
+- Eine Probeseite mit dem CSS und einem Bild mit der Klasse `piece dragging`
+  zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt die
+  Sache dorthin, wo der Zeiger sie hält.
+- Scheitert `python3 tools/check.py` an `node` mit `GLIBCXX ... not found`,
+  setze `LD_LIBRARY_PATH` für diesen Aufruf zurück:
+  `env -u LD_LIBRARY_PATH python3 tools/check.py`.
+
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
