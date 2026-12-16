@@ -31,7 +31,12 @@ HTML = ROOT / "index.html"
 CSS = ROOT / "styles.css"
 SRC = ROOT / "src"
 LEVEL_TEST = ROOT / "tools" / "levels.mjs"
-TEST_DIR = ROOT / "tests"
+# Die Prüfung nennt ihre Testdateien. Ein Glob würde eine gelöschte Datei
+# stillschweigend überspringen.
+TEST_FILES = (
+    ROOT / "tests" / "rules.test.js",
+    ROOT / "tests" / "app.test.js",
+)
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -171,7 +176,7 @@ def check_with_node() -> None:
 
     # Die Level-Prüfung hat eine lesbare Zusammenfassung. Die TAP-Ausgabe der
     # Tests erscheint nur bei einem Fehler.
-    test_files = [str(path) for path in sorted(TEST_DIR.glob("*.test.js"))]
+    test_files = [str(path) for path in TEST_FILES]
     runs = (
         ("Level-Prüfung", [str(LEVEL_TEST)], True),
         ("Node-Tests", ["--test", *test_files], False),
@@ -192,13 +197,11 @@ def main() -> int:
     js_files = sorted(SRC.glob("*.js"))
     missing = [
         str(p.relative_to(ROOT))
-        for p in (HTML, CSS, LEVEL_TEST)
+        for p in (HTML, CSS, LEVEL_TEST, *TEST_FILES)
         if not p.exists()
     ]
     if not js_files:
         missing.append("src/*.js")
-    if not list(TEST_DIR.glob("*.test.js")):
-        missing.append("tests/*.test.js")
     if missing:
         print("Fehlende Dateien: " + ", ".join(missing))
         return 1
