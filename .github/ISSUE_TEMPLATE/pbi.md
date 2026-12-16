@@ -10,7 +10,7 @@ assignees: ''
 
 Was ist zu tun? Schreibe einen Imperativ. Nenne den Umfang in einem Satz.
 
-Beispiel: Ergänze die Sorte `brot` in `src/items.js` und in `assets/CREDITS.md`.
+Beispiel: Ergänze die Sorte `brot` in `src/types.js` und in `assets/CREDITS.md`.
 
 ## Kontext
 

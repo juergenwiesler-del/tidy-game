@@ -17,7 +17,7 @@ veröffentlicht die Seite über GitHub Pages.
 | Begriff | Bedeutung |
 | --- | --- |
 | **Item** | Ein Element im Regal. Ein Item hat eine Nummer (`id`) und eine Sorte (`type`). |
-| **Sorte** | Die Art eines Items, zum Beispiel `milch`. Die Sorten stehen in `src/items.js`. |
+| **Sorte** | Die Art eines Items, zum Beispiel `milch`. Die Sorten stehen in `src/types.js`. |
 | **Fach** | Ein Platz im Regal. Ein Level hat sechs Fächer. |
 | **Level** | Ein Startzustand aus Fächern und Sorten, mit eigenem Namen. |
 | **Zug** | Ein Item aus einem Fach nehmen und rechts an ein anderes Fach legen. |
@@ -50,7 +50,7 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 | R2 | Ein Fach nimmt jede Sorte auf, solange ein Platz frei ist. | `hasSpace` |
 | R3 | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. | `isComplete` |
 | R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
-| R5 | Ein Zug legt das Item rechts an das Zielfach. | `movePiece` |
+| R5 | Ein Zug legt das Item rechts an das Zielfach. | `moveItem` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
@@ -67,6 +67,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
 | Die Zahl der wandernden Items steigt von Level zu Level. | `tools/levels.mjs` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
+| Die Seite lädt und zeichnet das erste Level. | `tests/app.test.js` |
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
 | Jede Dateireferenz existiert. | `tools/check.py` |
 
@@ -81,7 +82,7 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 
 | Element | Aufgabe |
 | --- | --- |
-| `#shelf` | Hält die Fächer als `.bin` mit `data-index`. |
+| `#shelf` | Hält die Fächer als `.bin` mit `data-index`. Jedes Item ist ein `.item`. |
 | `#shelf[data-slots]` | Setzt die Spaltenzahl je Fach. `4` ergibt vier Spalten. |
 | `#progress` | Zeigt `n / m Sorten sortiert`. |
 | `#status` | Live-Zeile für die Vorlesehilfe. |

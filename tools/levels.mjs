@@ -10,9 +10,9 @@
 //    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Sachen müssen
 //    wandern.
 
-import { ITEMS } from '../src/items.js';
+import { TYPES } from '../src/types.js';
 import { LEVELS } from '../src/levels.js';
-import { createBins, hasSpace, isComplete, isWon, movePiece } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isWon, moveItem } from '../src/rules.js';
 
 /** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
 const MOVE_LIMIT = 1000;
@@ -77,7 +77,7 @@ function buildSolution(level, home) {
       for (let at = 0; at < source.length; at += 1) {
         const to = home.get(source[at].type);
         if (to === from || !hasSpace(bins[to], capacity)) continue;
-        bins = movePiece(bins, from, at, to);
+        bins = moveItem(bins, from, at, to);
         moves.push({ from, at, to });
         moved = true;
         break;
@@ -90,11 +90,11 @@ function buildSolution(level, home) {
     for (let from = 0; from < bins.length && !broken; from += 1) {
       const source = bins[from];
       if (isComplete(source, capacity) || source.length === 0) continue;
-      const at = source.findIndex((piece) => home.get(piece.type) !== from);
+      const at = source.findIndex((item) => home.get(item.type) !== from);
       if (at < 0) continue;
       const to = bins.findIndex((bin, index) => index !== from && hasSpace(bin, capacity));
       if (to < 0) continue;
-      bins = movePiece(bins, from, at, to);
+      bins = moveItem(bins, from, at, to);
       moves.push({ from, at, to });
       broken = true;
     }
@@ -134,7 +134,7 @@ function checkLevel(level, index) {
   });
 
   for (const [type, count] of counts) {
-    if (!ITEMS[type]) problems.push(`${label}: unbekannte Sorte "${type}"`);
+    if (!TYPES[type]) problems.push(`${label}: unbekannte Sorte "${type}"`);
     if (count !== level.capacity) {
       problems.push(`${label}: Sorte "${type}" kommt ${count}-mal vor, erwartet ${level.capacity}`);
     }

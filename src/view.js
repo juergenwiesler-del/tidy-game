@@ -1,7 +1,7 @@
 // Zeichnet den Zustand ins DOM. Dieses Modul kennt keine Regel. Es liest den
 // Zustand und die Level-Daten und schreibt Klassen und Elemente.
 
-import { ITEMS } from './items.js';
+import { TYPES } from './types.js';
 import { isComplete, isWon } from './rules.js';
 
 /** Wie lange ein abweisendes Fach schüttelt. Länger als die Animation in styles.css. */
@@ -18,14 +18,14 @@ let binEls = [];
 let typeCount = 0;
 
 /** Die Bildelemente der Items, nach ihrer Nummer. */
-const pieceEls = new Map();
+const itemEls = new Map();
 
 /**
  * Baut das Regal für ein Level. Ein Wechsel des Levels ruft diese Funktion.
  * @param {{ capacity: number, bins: string[][] }} level
  */
 export function mount(level) {
-  pieceEls.clear();
+  itemEls.clear();
   binEls = [];
   shelfEl.textContent = '';
   shelfEl.dataset.slots = String(level.capacity);
@@ -37,44 +37,44 @@ export function mount(level) {
     bin.classList.add('bin');
     bin.dataset.index = String(index);
     bin.setAttribute('role', 'listitem');
-    const items = document.createElement('span');
-    items.classList.add('bin-items');
-    bin.append(items);
+    const itemsEl = document.createElement('span');
+    itemsEl.classList.add('bin-items');
+    bin.append(itemsEl);
     shelfEl.append(bin);
-    binEls.push({ bin, items });
+    binEls.push({ bin, itemsEl });
   });
 }
 
 /**
  * Holt das Bildelement eines Items. Ein Item behält sein Element über alle
  * Züge, damit die Bewegung weich bleibt.
- * @param {{ id: string, type: string }} piece
+ * @param {{ id: string, type: string }} item
  */
-function pieceElement(piece) {
-  const known = pieceEls.get(piece.id);
+function itemElement(item) {
+  const known = itemEls.get(item.id);
   if (known) return known;
 
   const img = document.createElement('img');
-  img.classList.add('piece');
-  img.dataset.id = piece.id;
-  img.src = ITEMS[piece.type].img;
+  img.classList.add('item');
+  img.dataset.id = item.id;
+  img.src = TYPES[item.type].img;
   img.alt = '';
   img.draggable = false;
-  pieceEls.set(piece.id, img);
+  itemEls.set(item.id, img);
   return img;
 }
 
 /**
  * Bringt die Items eines Fachs in die Reihenfolge des Zustands.
- * @param {HTMLElement} items
- * @param {{ id: string, type: string }[]} pieces
+ * @param {HTMLElement} itemsEl
+ * @param {{ id: string, type: string }[]} items
  */
-function fillItems(items, pieces) {
-  pieces.forEach((piece, index) => {
-    const el = pieceElement(piece);
-    if (items.children[index] !== el) items.insertBefore(el, items.children[index] ?? null);
+function fillItems(itemsEl, items) {
+  items.forEach((item, index) => {
+    const el = itemElement(item);
+    if (itemsEl.children[index] !== el) itemsEl.insertBefore(el, itemsEl.children[index] ?? null);
   });
-  while (items.children.length > pieces.length) items.lastElementChild.remove();
+  while (itemsEl.children.length > items.length) itemsEl.lastElementChild.remove();
 }
 
 /**
@@ -85,13 +85,13 @@ export function paint(state) {
   const { level, bins } = state;
   let complete = 0;
 
-  bins.forEach((pieces, index) => {
-    const { bin, items } = binEls[index];
-    const finished = isComplete(pieces, level.capacity);
-    const names = pieces.map((piece) => ITEMS[piece.type].name);
+  bins.forEach((items, index) => {
+    const { bin, itemsEl } = binEls[index];
+    const finished = isComplete(items, level.capacity);
+    const names = items.map((item) => TYPES[item.type].name);
 
     if (finished) complete += 1;
-    fillItems(items, pieces);
+    fillItems(itemsEl, items);
     bin.classList.toggle('complete', finished);
     bin.setAttribute('aria-label', `Fach ${index + 1}: ${names.length > 0 ? names.join(', ') : 'leer'}`);
   });

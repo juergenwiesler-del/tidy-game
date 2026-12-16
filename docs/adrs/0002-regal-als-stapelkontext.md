@@ -18,13 +18,13 @@ Genau das war der Fehler bis Commit `afff44c`. `.bin` hatte `z-index: 0` und
 
 ## Entscheidung
 
-`.bin` und `.bin-items` tragen keinen `z-index`. Nur `.piece.dragging` hat einen
+`.bin` und `.bin-items` tragen keinen `z-index`. Nur `.item.dragging` hat einen
 Wert. Die Zahlen stehen in `styles.css`.
 
 ## Folgen
 
 - Das gezogene Item bleibt über allen Fächern sichtbar.
-- Ein `z-index` an einem Vorfahr von `.piece` bricht die Anzeige. Die Prüfung
+- Ein `z-index` an einem Vorfahr von `.item` bricht die Anzeige. Die Prüfung
   kann das nicht erkennen. Die Regel steht in `AGENTS.md` und in der Spec.
 - Für neue Ebenen gilt: erst prüfen, ob der Vorfahr schon einen Stapelkontext
   bildet. `transform`, `filter` und `opacity` unter 1 tun dasselbe.

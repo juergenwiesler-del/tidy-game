@@ -260,7 +260,7 @@ body {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.piece {
+.item {
   position: relative;
   width: 100%;
   max-width: 3.6rem;
@@ -276,14 +276,14 @@ body {
 }
 
 /* Ein fertiges Fach gibt nichts her. */
-.bin.complete .piece {
+.bin.complete .item {
   cursor: default;
   touch-action: auto;
 }
 
 /* Das gezogene Item liegt mit z-index 5 über den Brettern (z-index 2). Die
    Regel für ihre Vorfahren steht in den Projektregeln, Abschnitt Regal. */
-.piece.dragging {
+.item.dragging {
   z-index: 5;
   cursor: grabbing;
   pointer-events: none;
@@ -391,7 +391,7 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .piece {
+  .item {
     max-width: 3.8rem;
   }
 

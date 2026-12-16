@@ -4,23 +4,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createBins, hasSpace, isComplete, isGrabbable, isWon, movePiece } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isGrabbable, isWon, moveItem } from '../src/rules.js';
 
 /** Baut ein Item. */
-const piece = (id, type) => ({ id, type });
+const item = (id, type) => ({ id, type });
 
 test('createBins behält die Sorten und vergibt feste Nummern', () => {
   const level = { bins: [['milch', 'schoko'], []] };
   const bins = createBins(level);
 
   assert.deepEqual(bins.map((bin) => bin.map((p) => p.type)), level.bins);
-  assert.deepEqual(bins.flat().map((p) => p.id), ['p0', 'p1']);
+  assert.deepEqual(bins.flat().map((p) => p.id), ['i0', 'i1']);
   assert.deepEqual(createBins(level), bins, 'ein Neustart behält dieselben Elemente');
 });
 
 test('hasSpace nimmt jede Sorte bis zur Kapazität auf', () => {
-  const two = [piece('p0', 'milch'), piece('p1', 'kaese')];
-  const three = [...two, piece('p2', 'milch')];
+  const two = [item('i0', 'milch'), item('i1', 'kaese')];
+  const three = [...two, item('i2', 'milch')];
 
   assert.equal(hasSpace([], 3), true);
   assert.equal(hasSpace(two, 3), true);
@@ -28,8 +28,8 @@ test('hasSpace nimmt jede Sorte bis zur Kapazität auf', () => {
 });
 
 test('isComplete verlangt ein volles Fach mit einer Sorte', () => {
-  const full = [piece('p0', 'milch'), piece('p1', 'milch'), piece('p2', 'milch')];
-  const mixed = [piece('p0', 'milch'), piece('p1', 'milch'), piece('p2', 'kaese')];
+  const full = [item('i0', 'milch'), item('i1', 'milch'), item('i2', 'milch')];
+  const mixed = [item('i0', 'milch'), item('i1', 'milch'), item('i2', 'kaese')];
 
   assert.equal(isComplete(full, 3), true);
   assert.equal(isComplete(mixed, 3), false);
@@ -38,7 +38,7 @@ test('isComplete verlangt ein volles Fach mit einer Sorte', () => {
 });
 
 test('isGrabbable sperrt nur das fertige Fach', () => {
-  const full = [piece('p0', 'milch'), piece('p1', 'milch'), piece('p2', 'milch')];
+  const full = [item('i0', 'milch'), item('i1', 'milch'), item('i2', 'milch')];
 
   assert.equal(isGrabbable([], 3), false);
   assert.equal(isGrabbable(full.slice(0, 1), 3), true);
@@ -46,27 +46,27 @@ test('isGrabbable sperrt nur das fertige Fach', () => {
 });
 
 test('isWon zählt leere und fertige Fächer als gut', () => {
-  const done = [piece('p0', 'milch'), piece('p1', 'milch'), piece('p2', 'milch')];
-  const mixed = [piece('p3', 'milch'), piece('p4', 'kaese'), piece('p5', 'kaese')];
+  const done = [item('i0', 'milch'), item('i1', 'milch'), item('i2', 'milch')];
+  const mixed = [item('i3', 'milch'), item('i4', 'kaese'), item('i5', 'kaese')];
 
   assert.equal(isWon([done, []], 3), true);
   assert.equal(isWon([done, mixed], 3), false);
   assert.equal(isWon([[], []], 3), true);
 });
 
-test('movePiece hängt das Item rechts an', () => {
-  const bins = [[piece('p0', 'milch'), piece('p1', 'schoko')], [piece('p2', 'apfel')]];
-  const next = movePiece(bins, 0, 0, 1);
+test('moveItem hängt das Item rechts an', () => {
+  const bins = [[item('i0', 'milch'), item('i1', 'schoko')], [item('i2', 'apfel')]];
+  const next = moveItem(bins, 0, 0, 1);
 
-  assert.deepEqual(next[0].map((p) => p.id), ['p1']);
-  assert.deepEqual(next[1].map((p) => p.id), ['p2', 'p0']);
+  assert.deepEqual(next[0].map(({ id }) => id), ['i1']);
+  assert.deepEqual(next[1].map(({ id }) => id), ['i2', 'i0']);
 });
 
-test('movePiece lässt den alten Zustand stehen', () => {
-  const bins = [[piece('p0', 'milch')], []];
-  const next = movePiece(bins, 0, 0, 1);
+test('moveItem lässt den alten Zustand stehen', () => {
+  const bins = [[item('i0', 'milch')], []];
+  const next = moveItem(bins, 0, 0, 1);
 
-  assert.deepEqual(bins, [[piece('p0', 'milch')], []]);
+  assert.deepEqual(bins, [[item('i0', 'milch')], []]);
   assert.notEqual(next[0], bins[0]);
   assert.notEqual(next[1], bins[1]);
 });

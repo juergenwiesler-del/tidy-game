@@ -73,8 +73,8 @@ Der Befehl prüft drei Bereiche:
   Modul-Script ist eingebunden, und es gibt keine Debug-Reste.
 - **Level:** alle Level sind lösbar, und die Schwierigkeit steigt
   (`node tools/levels.mjs`).
-- **Regeln:** `node --test tests/rules.test.js` prüft die reinen Funktionen aus
-  `src/rules.js`.
+- **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js` und
+  das Laden der Seite.
 
 Exit-Code 0 heißt: alles gut. Fehlt Node auf dem Rechner, endet der Befehl mit
 einem Fehler. Er meldet dann nicht, dass alles gut ist.
@@ -90,18 +90,19 @@ prüft auch sich selbst: Zwei eingebaute Fehler müssen auffallen.
 ```text
 index.html                  Seite und leerer Rahmen für das Regal
 styles.css                  Gestaltung, responsiv, heller Holz-Look
-src/items.js                die Sorten und ihre Bilder
+src/types.js                die Sorten und ihre Bilder
 src/levels.js               die fünf Level als Daten
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/view.js                 zeichnet den Zustand ins DOM
 src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
 tests/rules.test.js         Tests der Regeln (node --test)
+tests/app.test.js           Rauchtest: die Seite lädt und zeichnet Level 1
 specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
 tools/levels.mjs            Solver und Level-Prüfung (braucht Node)
 tools/check.py              die Prüfung, siehe oben
 tools/add-item.py           holt ein Bild aus dem Emoji-Projekt
-assets/items/               Bilder der Sorten (256 × 256, transparent)
+assets/types/               Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
 .vibe/skills/vorpruefung/   Station für die Vorprüfung vor dem Pull Request
 .github/workflows/check.yml Prüfung bei jedem Pull Request
@@ -116,7 +117,7 @@ Das Skript holt das 3D-Bild aus dem Projekt Microsoft Fluent Emoji:
 python3 tools/add-item.py brot "Bread"
 ```
 
-Dann zwei Zeilen eintragen: die Sorte in `src/items.js` und die Herkunft in
+Dann zwei Zeilen eintragen: die Sorte in `src/types.js` und die Herkunft in
 `assets/CREDITS.md`. Das Skript nennt beide Zeilen. Danach ist die Sorte in
 jedem Level benutzbar.
 

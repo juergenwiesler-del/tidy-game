@@ -10,7 +10,7 @@ ohne Browser prüfen lässt:
 - jede lokale Bild- und Dateireferenz existiert
 - das Modul-Script ist eingebunden, keine Debug-Reste im Code
 - die Level sind lösbar und werden schwerer (`node tools/levels.mjs`)
-- die Regeln halten (`node --test tests/rules.test.js`)
+- die Regeln halten und die Seite lädt (`node --test tests/*.test.js`)
 
 Aufruf: python3 tools/check.py
 Exit-Code 0 = alles gut, 1 = Fehler.
@@ -31,7 +31,7 @@ HTML = ROOT / "index.html"
 CSS = ROOT / "styles.css"
 SRC = ROOT / "src"
 LEVEL_TEST = ROOT / "tools" / "levels.mjs"
-RULE_TEST = ROOT / "tests" / "rules.test.js"
+TEST_DIR = ROOT / "tests"
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -170,10 +170,11 @@ def check_with_node() -> None:
         return
 
     # Die Level-Prüfung hat eine lesbare Zusammenfassung. Die TAP-Ausgabe der
-    # Regel-Tests erscheint nur bei einem Fehler.
+    # Tests erscheint nur bei einem Fehler.
+    test_files = [str(path) for path in sorted(TEST_DIR.glob("*.test.js"))]
     runs = (
         ("Level-Prüfung", [str(LEVEL_TEST)], True),
-        ("Regel-Tests", ["--test", str(RULE_TEST)], False),
+        ("Node-Tests", ["--test", *test_files], False),
     )
     for label, args, show_output in runs:
         result = run_node(node, args)
@@ -191,11 +192,13 @@ def main() -> int:
     js_files = sorted(SRC.glob("*.js"))
     missing = [
         str(p.relative_to(ROOT))
-        for p in (HTML, CSS, LEVEL_TEST, RULE_TEST)
+        for p in (HTML, CSS, LEVEL_TEST)
         if not p.exists()
     ]
     if not js_files:
         missing.append("src/*.js")
+    if not list(TEST_DIR.glob("*.test.js")):
+        missing.append("tests/*.test.js")
     if missing:
         print("Fehlende Dateien: " + ", ".join(missing))
         return 1
