@@ -96,7 +96,7 @@ src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/view.js                 zeichnet den Zustand ins DOM
 src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
 tests/rules.test.js         Tests der Regeln (node --test)
-tests/app.test.js           Rauchtest: die Seite lädt und zeichnet Level 1
+tests/app.test.js           Smoke Test: die Seite lädt und zeichnet Level 1
 specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
 tasks/                      Aufträge, eine Datei je Auftrag (Vorlage: vorlage.md)
@@ -143,8 +143,7 @@ Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
          →  Review  →  Pull Request  →  Merge  →  Pages
 ```
 
-- **Auftrag:** Eine Datei in `tasks/` nennt Direktive, Kontext, Abnahme und
-  Nicht-Ziel. Die Vorlage liegt in `tasks/vorlage.md`.
+- **Auftrag:** Eine Datei in `tasks/`, angelegt nach `tasks/vorlage.md`.
 - **Spec:** `specs/game/spec.md` beschreibt den Soll-Zustand. Eine Änderung am
   Verhalten beginnt dort.
 - **Prüfung:** `python3 tools/check.py` und die CI prüfen. Ohne grünen Lauf gibt

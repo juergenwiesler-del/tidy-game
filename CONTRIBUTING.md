@@ -2,8 +2,7 @@
 
 ## Vor dem Bauen
 
-Ein Auftrag steht als Datei in `tasks/`, Vorlage `tasks/vorlage.md`. Er nennt
-Direktive, Abnahme und Nicht-Ziel.
+Ein Auftrag steht als Datei in `tasks/`, Vorlage `tasks/vorlage.md`.
 
 Eine Änderung am Verhalten beginnt in `specs/game/spec.md`. Die Spec nennt die
 Regeln, die Invarianten und den Vertrag der Oberfläche. Der Code folgt der Spec,
@@ -53,7 +52,7 @@ Eine logische Änderung pro Commit.
 Die Vorlage `.github/pull_request_template.md` füllt die Abschnitte vor:
 
 - **Was** ändert sich (ein bis drei Stichpunkte).
-- **Warum** — Auslöser, Issue-Bezug, behobener Fehler.
+- **Warum** — Auslöser, Auftrag in `tasks/`, behobener Fehler.
 - **Wie geprüft** — Befehl und dessen Ergebnis, oder der manuelle Weg.
 
 ## Definition of Done

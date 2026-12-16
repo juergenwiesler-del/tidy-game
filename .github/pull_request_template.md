@@ -4,7 +4,7 @@
 
 ## Warum
 
-Auslöser, Issue-Bezug oder behobener Fehler.
+Auslöser, Auftrag in `tasks/` oder behobener Fehler.
 
 ## Wie geprüft
 

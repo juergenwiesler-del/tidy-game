@@ -3,7 +3,7 @@
 Das ist die Vorlage. Kopiere sie nach `tasks/PBI-NNN-kurztitel.md` und fülle
 sie aus.
 
-- **Status:** offen
+- **Status:** <offen | in Arbeit | fertig>
 - **Datum:** JJJJ-MM-TT
 
 ## Direktive
