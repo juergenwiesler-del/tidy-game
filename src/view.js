@@ -2,7 +2,7 @@
 // Zustand und die Level-Daten und schreibt Klassen und Elemente.
 
 import { TYPES } from './types.js';
-import { isComplete, isWon } from './rules.js';
+import { isComplete, isFrozen, isWon } from './rules.js';
 
 /** Wie lange ein abweisendes Fach schüttelt. Länger als die Animation in styles.css. */
 const REFUSE_MS = 320;
@@ -82,6 +82,8 @@ function itemElement(item) {
 function fillItems(itemsEl, items) {
   items.forEach((item, index) => {
     const el = itemElement(item);
+    // Das Eis-Abzeichen verschwindet, sobald das Item aufgetaut ist.
+    el.classList.toggle('fx-ice', isFrozen(item));
     if (itemsEl.children[index] !== el) itemsEl.insertBefore(el, itemsEl.children[index] ?? null);
   });
   while (itemsEl.children.length > items.length) itemsEl.lastElementChild.remove();

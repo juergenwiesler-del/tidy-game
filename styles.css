@@ -247,6 +247,50 @@ body {
   color: #285276;
 }
 
+/* Der Dialog nach einer explodierten Bombe */
+.boom-dialog {
+  max-width: min(92vw, 24rem);
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid #e3c2bc;
+  border-radius: var(--radius);
+  background: linear-gradient(168deg, #ffffff 0%, #fdf3f1 100%);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 18px 40px -12px rgb(120 40 25 / 45%);
+}
+
+.boom-dialog::backdrop {
+  background: rgb(58 30 25 / 50%);
+}
+
+.boom-dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+  color: #8c3a2e;
+}
+
+.boom-dialog p {
+  margin: 0 0 0.9rem;
+  font-size: 0.9rem;
+}
+
+.boom-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.boom-ok {
+  border: 1px solid #d9a49c;
+  border-radius: 6px;
+  padding: 0.45rem 1.1rem;
+  background: linear-gradient(180deg, #fdf0ee 0%, #f3d7d2 100%);
+  color: #8c3a2e;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .hint {
   margin: -0.35rem 0 0;
   font-size: 0.85rem;
@@ -483,7 +527,8 @@ body {
 .results:focus-visible,
 .results-reset:focus-visible,
 .results-close:focus-visible,
-.result:focus-visible {
+.result:focus-visible,
+.boom-ok:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }

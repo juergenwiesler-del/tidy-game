@@ -23,6 +23,8 @@ const dialogEl = document.querySelector('#results-dialog');
 const resultsListEl = document.querySelector('#results-list');
 const resultsResetEl = document.querySelector('#results-reset');
 const resultsCloseEl = document.querySelector('#results-close');
+const boomDialogEl = document.querySelector('#boom-dialog');
+const boomOkEl = document.querySelector('#boom-ok');
 
 /**
  * Der lokale Speicher. In manchen Umgebungen (zum Beispiel privates Fenster)
@@ -267,10 +269,10 @@ document.addEventListener('pointerup', (event) => {
     return;
   }
 
-  // Eine Bombe auf einer fremden Sorte lässt das Level neu starten.
+  // Eine Bombe auf einer fremden Sorte öffnet den Dialog; danach startet das Level neu.
   if (wouldExplode(bins[target], item)) {
     say('Die Bombe ist explodiert!');
-    reset();
+    boomDialogEl.showModal();
     return;
   }
 
@@ -335,6 +337,14 @@ resultsResetEl.addEventListener('click', () => {
   updateResultsButton();
   start(LEVELS.indexOf(current));
   say('Ergebnisse zurückgesetzt.');
+});
+
+boomOkEl.addEventListener('click', () => boomDialogEl.close());
+
+// Nach dem Bomben-Dialog startet das Level neu.
+boomDialogEl.addEventListener('close', () => {
+  reset();
+  say('Neu gestartet.');
 });
 
 start(firstUnsolved());
