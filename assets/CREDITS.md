@@ -14,5 +14,7 @@ Die Dateien sind unverändert übernommen. Nur der Dateiname ist deutsch.
 | `milch.png` | Glass of milk | `assets/Glass of milk/3D/glass_of_milk_3d.png` |
 | `schokolade.png` | Chocolate bar | `assets/Chocolate bar/3D/chocolate_bar_3d.png` |
 | `konserve.png` | Canned food | `assets/Canned food/3D/canned_food_3d.png` |
+| `apfel.png` | Red apple | `assets/Red apple/3D/red_apple_3d.png` |
+| `kaese.png` | Cheese wedge | `assets/Cheese wedge/3D/cheese_wedge_3d.png` |
 
 Die MIT-Lizenz verlangt keine Namensnennung. Diese Datei nennt die Herkunft trotzdem.

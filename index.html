@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Tidy Game – ein kleines Sortier-Spiel für Browser auf Desktop und Handy." />
     <meta name="color-scheme" content="light" />
-    <title>Tidy Game – Level 1</title>
+    <title>Tidy Game</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       rel="icon"
@@ -16,54 +16,25 @@
     <main class="shell">
       <header class="head">
         <h1>Tidy Game</h1>
-        <p class="pitch">Drei gleiche Sachen pro Fach. Ein kleines Sortier-Spiel für Desktop und Handy.</p>
+        <p class="pitch">Gleiche Sachen in ein Fach. Ein kleines Sortier-Spiel für Desktop und Handy.</p>
       </header>
 
       <section class="stage">
         <div class="stage-top">
+          <div class="levels">
+            <button class="arrow" id="prev" type="button" aria-label="Voriges Level">←</button>
+            <p class="level-name" id="level-name"></p>
+            <button class="arrow" id="next" type="button" aria-label="Nächstes Level">→</button>
+          </div>
           <p class="progress" id="progress" aria-live="polite"></p>
         </div>
+
         <p class="hint">
-          Ziehe die oberste Sache in ein anderes Fach. In ein Fach passen drei gleiche Sachen.
+          Ziehe eine Sache in ein anderes Fach. Jedes Fach nimmt jede Sorte auf, solange Platz
+          frei ist.
         </p>
 
-        <div class="shelf" id="shelf" role="group" aria-label="Regal mit sechs Fächern">
-          <button class="bin" type="button" aria-label="Fach 1">
-            <span class="bin-items">
-              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
-              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
-            </span>
-          </button>
-
-          <button class="bin" type="button" aria-label="Fach 2">
-            <span class="bin-items">
-              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
-              <img class="piece" data-type="milch" src="assets/items/milch.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
-            </span>
-          </button>
-
-          <button class="bin" type="button" aria-label="Fach 3">
-            <span class="bin-items">
-              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
-              <img class="piece" data-type="schoko" src="assets/items/schokolade.png" alt="" draggable="false" />
-              <img class="piece" data-type="konserve" src="assets/items/konserve.png" alt="" draggable="false" />
-            </span>
-          </button>
-
-          <button class="bin" type="button" aria-label="Fach 4">
-            <span class="bin-items"></span>
-          </button>
-
-          <button class="bin" type="button" aria-label="Fach 5">
-            <span class="bin-items"></span>
-          </button>
-
-          <button class="bin" type="button" aria-label="Fach 6">
-            <span class="bin-items"></span>
-          </button>
-        </div>
+        <div class="shelf" id="shelf" role="list" aria-label="Regal"></div>
 
         <p class="status" id="status" role="status"></p>
 
@@ -74,6 +45,6 @@
       </section>
     </main>
 
-    <script type="module" src="src/app.js"></script>
+    <script type="module" src="src/main.js"></script>
   </body>
 </html>
