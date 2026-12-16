@@ -55,11 +55,8 @@ Exit-Code 0 heißt: alles gut.
 
 Die Sortier-Logik prüft `check.py` nicht. Dafür braucht es einen Browser.
 
-GitHub Actions führt denselben Befehl bei jedem Pull Request und bei jedem Push
-auf `main` aus. Der Workflow steht in `.github/workflows/check.yml`. Ein roter
-Lauf stoppt den Merge nur, wenn `main` geschützt ist und den Check als Pflicht
-verlangt. `main` ist derzeit nicht geschützt, ein roter Lauf ist also ein
-Hinweis, keine Sperre.
+Die Prüfung läuft nur auf dem eigenen Rechner. Es gibt keinen Workflow in
+GitHub Actions.
 
 ## Aufbau
 
@@ -70,7 +67,6 @@ src/app.js                  Sortier-Logik als ES-Modul (Zeiger und Tastatur)
 assets/items/               drei 3D-Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
 tools/check.py              statische Prüfung, siehe oben
-.github/workflows/check.yml Prüfung in GitHub Actions
 ```
 
 ## Veröffentlichen
