@@ -5,7 +5,8 @@
 import { TYPES } from './types.js';
 import { LEVELS } from './levels.js';
 import { createBins, hasSpace, isComplete, isGrabbable, isWon, moveItem } from './rules.js';
-import { mount, paint, markOver, shake, binAt } from './view.js';
+import { mount, paint, paintTimer, paintResults, markOver, shake, binAt } from './view.js';
+import { loadResults, saveResults, clearResults, markSolved } from './progress.js';
 
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
 const DRAG_THRESHOLD = 6;
@@ -17,6 +18,27 @@ const resetEl = document.querySelector('#reset');
 const prevEl = document.querySelector('#prev');
 const nextEl = document.querySelector('#next');
 const nameEl = document.querySelector('#level-name');
+const resultsEl = document.querySelector('#results');
+const dialogEl = document.querySelector('#results-dialog');
+const resultsResetEl = document.querySelector('#results-reset');
+const resultsCloseEl = document.querySelector('#results-close');
+
+/**
+ * Der lokale Speicher. In manchen Umgebungen (zum Beispiel privates Fenster)
+ * wirft schon der Zugriff. Dann läuft das Spiel ohne Speicherung.
+ */
+function getStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const storage = getStorage();
+
+/** Die gespeicherten Ergebnisse: gelöste Level und beste Zeiten. */
+let results = loadResults(storage);
 
 /** Das laufende Level. Seine Nummer ist sein Platz in LEVELS. */
 let current = LEVELS[0];
@@ -26,6 +48,12 @@ let bins = [];
 
 /** Das laufende Ziehen mit Zeiger, oder null. */
 let drag = null;
+
+/** Startzeitpunkt des laufenden Levels in Millisekunden. */
+let startedAt = 0;
+
+/** Die laufende Timer-Uhr, oder null. */
+let timerId = null;
 
 /** Schreibt eine Meldung in die Live-Zeile. Die Vorlesehilfe liest sie vor. */
 function say(text) {
@@ -37,10 +65,37 @@ function draw() {
   paint({ level: current, bins });
 }
 
+/** Sekunden seit Start des laufenden Levels. */
+function elapsedSeconds() {
+  return Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+}
+
+/** Startet die Level-Uhr neu. Es gibt kein Zeitlimit, sie zeigt nur die Zeit. */
+function startTimer() {
+  if (timerId !== null) clearInterval(timerId);
+  startedAt = Date.now();
+  paintTimer(0);
+  timerId = setInterval(() => paintTimer(elapsedSeconds()), 1000);
+  // In Node (Test) hält die Uhr den Prozess sonst offen.
+  timerId.unref?.();
+}
+
+/** Hält die Level-Uhr an. */
+function stopTimer() {
+  if (timerId !== null) clearInterval(timerId);
+  timerId = null;
+}
+
+/** Schreibt die Zahl der gelösten Level in die Ergebnisse-Schaltfläche. */
+function updateResultsButton() {
+  resultsEl.textContent = `Ergebnisse (${results.done.length} / ${LEVELS.length})`;
+}
+
 /** Setzt das laufende Level auf seinen Startzustand zurück. */
 function reset() {
   bins = createBins(current);
   drag = null;
+  startTimer();
   draw();
 }
 
@@ -62,13 +117,16 @@ function announce(text, binIndex) {
  * @param {number} at
  */
 function start(at) {
+  stopTimer();
   current = LEVELS[(at + LEVELS.length) % LEVELS.length];
   mount(current);
   reset();
   const position = LEVELS.indexOf(current) + 1;
   const label = `Level ${position} von ${LEVELS.length}: ${current.name}`;
-  nameEl.textContent = label;
+  const doneMark = results.done.includes(position - 1) ? ' ✓' : '';
+  nameEl.textContent = `${label}${doneMark}`;
   document.title = `Level ${position} – Tidy Game`;
+  updateResultsButton();
   say(`${label}.`);
 }
 
@@ -170,6 +228,15 @@ document.addEventListener('pointerup', (event) => {
 
   bins = moveItem(bins, from, itemIndex, target);
   draw();
+
+  if (isWon(bins, current.capacity)) {
+    stopTimer();
+    markSolved(results, LEVELS.indexOf(current), elapsedSeconds());
+    saveResults(storage, results);
+    updateResultsButton();
+    nameEl.textContent += ' ✓';
+  }
+
   announce(`${TYPES[type].name} liegt in Fach ${target + 1}.`, target);
 });
 
@@ -183,6 +250,27 @@ nextEl.addEventListener('click', () => start(LEVELS.indexOf(current) + 1));
 resetEl.addEventListener('click', () => {
   reset();
   say('Neu gestartet.');
+});
+
+resultsEl.addEventListener('click', () => {
+  paintResults(LEVELS, results);
+  dialogEl.showModal();
+});
+
+resultsCloseEl.addEventListener('click', () => dialogEl.close());
+
+// Ein Klick auf den dunklen Rand schließt den Dialog.
+dialogEl.addEventListener('click', (event) => {
+  if (event.target === dialogEl) dialogEl.close();
+});
+
+resultsResetEl.addEventListener('click', () => {
+  clearResults(storage);
+  results = loadResults(storage);
+  paintResults(LEVELS, results);
+  updateResultsButton();
+  start(LEVELS.indexOf(current));
+  say('Ergebnisse zurückgesetzt.');
 });
 
 start(0);

@@ -27,6 +27,8 @@
             <button class="arrow" id="next" type="button" aria-label="Nächstes Level">→</button>
           </div>
           <p class="progress" id="progress" aria-live="polite"></p>
+          <p class="timer" id="timer">0:00</p>
+          <button class="results" id="results" type="button">Ergebnisse</button>
         </div>
 
         <p class="hint">
@@ -43,6 +45,17 @@
           <p class="done" id="done" hidden>Fertig! Jede Sorte hat ein eigenes Fach.</p>
         </div>
       </section>
+
+      <dialog class="results-dialog" id="results-dialog" aria-labelledby="results-title">
+        <h2 id="results-title">Ergebnisse</h2>
+        <ul class="results-list" id="results-list"></ul>
+        <div class="results-actions">
+          <button class="results-reset" id="results-reset" type="button">
+            Ergebnisse zurücksetzen
+          </button>
+          <button class="results-close" id="results-close" type="button">Schließen</button>
+        </div>
+      </dialog>
     </main>
 
     <script type="module" src="src/main.js"></script>
