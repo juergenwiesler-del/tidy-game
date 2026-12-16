@@ -2,5 +2,8 @@
   "name": "tidy-game",
   "private": true,
   "type": "module",
-  "description": "Sortier-Spiel ohne Abhängigkeiten. Diese Datei sagt Node, dass src/ aus ES-Modulen besteht."
+  "description": "Sortier-Spiel ohne Abhängigkeiten. Diese Datei sagt Node, dass src/ aus ES-Modulen besteht.",
+  "scripts": {
+    "test": "python3 tools/check.py"
+  }
 }
