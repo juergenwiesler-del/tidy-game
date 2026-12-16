@@ -1,7 +1,8 @@
-/* Tidy Game — Level 1. Kein Framework, keine Abhängigkeiten.
+/* Tidy Game. Kein Framework, keine Abhängigkeiten.
 
    Helles Holzregal: warmer Rahmen, helle Fächer, weiche Schatten.
-   Ein Fach nimmt drei gleiche Sachen auf. Die Sachen sind 3D-Bilder. */
+   Ein Fach nimmt eine Sorte auf. Die Zahl der Plätze kommt aus den Level-Daten:
+   das Merkmal data-slots am Regal wählt das Raster. Die Sachen sind 3D-Bilder. */
 
 :root {
   --ink: #4a3527;
@@ -83,7 +84,50 @@ body {
 
 .stage-top {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  flex-wrap: wrap;
+}
+
+/* Level-Wechsel: zwei Pfeile um den Namen */
+.levels {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.level-name {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-strong);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fffdf6 0%, #f0e0c6 100%);
+  color: var(--ink-strong);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 3px rgb(170 130 90 / 28%),
+    0 2px 5px rgb(140 100 60 / 18%);
+  transition: transform 140ms ease;
+}
+
+.arrow:hover {
+  transform: translateY(-1px);
 }
 
 .progress {
@@ -147,7 +191,8 @@ body {
     background 150ms ease;
 }
 
-/* Drei Plaetze pro Fach: die Sachen stehen von links nach rechts */
+/* Plaetze pro Fach: die Sachen stehen von links nach rechts. Drei ist der
+   Regelfall, vier gilt für Level mit größeren Fächern. */
 .bin-items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -155,6 +200,10 @@ body {
   justify-items: center;
   gap: 0.15rem;
   width: 100%;
+}
+
+.shelf[data-slots='4'] .bin-items {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .piece {
@@ -166,13 +215,16 @@ body {
   filter: drop-shadow(0 4px 4px rgb(90 60 30 / 30%));
   transition: transform 140ms ease;
   -webkit-touch-callout: none;
-}
-
-/* Die oberste Sache ist die einzige greifbare. Ohne touch-action: none
-   bricht der Browser das Ziehen auf dem Handy als Scrollen ab. */
-.piece.top {
+  /* Jede Sache eines offenen Fachs ist greifbar. Ohne touch-action: none
+     bricht der Browser das Ziehen auf dem Handy als Scrollen ab. */
   cursor: grab;
   touch-action: none;
+}
+
+/* Ein fertiges Fach gibt nichts her. */
+.bin.complete .piece {
+  cursor: default;
+  touch-action: auto;
 }
 
 /* Die gezogene Sache folgt dem Zeiger und liegt über allen Fächern. */
@@ -184,17 +236,7 @@ body {
   filter: drop-shadow(0 10px 10px rgb(90 60 30 / 40%));
 }
 
-/* Ausgewähltes Fach: Rahmen in Akzentfarbe */
-.bin.selected {
-  transform: translateY(-2px);
-  background: linear-gradient(180deg, #fff6e4 0%, #f6e3c2 100%);
-  box-shadow:
-    inset 0 7px 10px rgb(150 110 65 / 20%),
-    0 0 0 3px var(--accent),
-    0 8px 16px -4px rgb(180 110 40 / 45%);
-}
-
-/* Fertiges Fach: drei gleiche Sachen, grün markiert */
+/* Fertiges Fach: lauter gleiche Sachen, grün markiert */
 .bin.complete {
   background: linear-gradient(180deg, #eef7ea 0%, #d9efd9 100%);
   box-shadow:
@@ -220,8 +262,8 @@ body {
     0 0 0 3px #c25443;
 }
 
-.bin:focus-visible,
-.reset:focus-visible {
+.reset:focus-visible,
+.arrow:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
