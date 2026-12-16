@@ -71,6 +71,13 @@ https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/<Name>/3D
 Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
 `assets/CREDITS.md` ein.
 
+## Regal
+
+Das Regal ist ein Stapelkontext. Ein Stapelkontext bestimmt, welche Elemente
+vor anderen erscheinen. Trage keinen `z-index` an `.bin` oder `.bin-items` ein.
+Ein `z-index` am Vorfahr begrenzt die Sache auf diesen Stapel. Dann deckt der
+Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
+
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
