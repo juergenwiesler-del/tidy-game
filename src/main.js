@@ -4,7 +4,7 @@
 
 import { TYPES } from './types.js';
 import { LEVELS } from './levels.js';
-import { createBins, hasSpace, isComplete, isGrabbable, isWon, moveItem } from './rules.js';
+import { createBins, hasSpace, isComplete, isFrozen, isGrabbable, isWon, moveItem, wouldExplode } from './rules.js';
 import { mount, paint, paintTimer, paintResults, markOver, shake, binAt } from './view.js';
 import { loadResults, saveResults, clearResults, markSolved } from './progress.js';
 
@@ -47,6 +47,9 @@ let current = LEVELS[0];
 /** Der Spielzustand: ein Array je Fach, von links nach rechts. */
 let bins = [];
 
+/** Die verschlossenen Fächer des laufenden Levels. */
+let locks = new Set();
+
 /** Das laufende Ziehen mit Zeiger, oder null. */
 let drag = null;
 
@@ -63,7 +66,7 @@ function say(text) {
 
 /** Zeichnet den Zustand. */
 function draw() {
-  paint({ level: current, bins });
+  paint({ level: current, bins, locks });
 }
 
 /** Sekunden seit Start des laufenden Levels. */
@@ -115,6 +118,7 @@ function jumpToLevel(index) {
 /** Setzt das laufende Level auf seinen Startzustand zurück. */
 function reset() {
   bins = createBins(current);
+  locks = new Set(current.locked ?? []);
   drag = null;
   startTimer();
   draw();
@@ -185,7 +189,7 @@ shelfEl.addEventListener('pointerdown', (event) => {
   if (drag) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-  const el = event.target.closest('.item');
+  const el = event.target.closest('.item-wrap');
   if (!el) return;
 
   const bin = el.closest('.bin');
@@ -197,6 +201,13 @@ shelfEl.addEventListener('pointerdown', (event) => {
 
   const itemIndex = bins[from].findIndex((item) => item.id === el.dataset.id);
   if (itemIndex < 0) return;
+
+  // Gefrorene Items sind nicht greifbar.
+  if (isFrozen(bins[from][itemIndex])) {
+    shake(from);
+    say('Noch gefroren.');
+    return;
+  }
 
   drag = {
     id: event.pointerId,
@@ -247,7 +258,24 @@ document.addEventListener('pointerup', (event) => {
     return;
   }
 
+  const item = bins[from][itemIndex];
+
+  // Ein verschlossenes Fach nimmt nur den Schlüssel auf.
+  if (locks.has(target) && item.fx !== 'key') {
+    shake(target);
+    say(`Fach ${target + 1} ist verschlossen.`);
+    return;
+  }
+
+  // Eine Bombe auf einer fremden Sorte lässt das Level neu starten.
+  if (wouldExplode(bins[target], item)) {
+    say('Die Bombe ist explodiert!');
+    reset();
+    return;
+  }
+
   bins = moveItem(bins, from, itemIndex, target);
+  if (locks.has(target) && item.fx === 'key') locks.delete(target);
   draw();
 
   if (isWon(bins, current.capacity)) {

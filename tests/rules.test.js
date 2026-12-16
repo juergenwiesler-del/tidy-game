@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createBins, hasSpace, isComplete, isGrabbable, isWon, moveItem } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isFrozen, isGrabbable, isWon, moveItem, wouldExplode } from '../src/rules.js';
 
 /** Baut ein Item. */
 const item = (id, type) => ({ id, type });
@@ -69,4 +69,35 @@ test('moveItem lässt den alten Zustand stehen', () => {
   assert.deepEqual(bins, [[item('i0', 'milch')], []]);
   assert.notEqual(next[0], bins[0]);
   assert.notEqual(next[1], bins[1]);
+});
+
+test('createBins behält Sonderregeln aus Objekt-Einträgen', () => {
+  const level = { bins: [[{ type: 'milch', fx: 'ice', frozen: 2 }, 'schoko']] };
+  const bins = createBins(level);
+
+  assert.deepEqual(bins[0][0], { id: 'i0', type: 'milch', fx: 'ice', frozen: 2 });
+  assert.deepEqual(bins[0][1], { id: 'i1', type: 'schoko' });
+});
+
+test('isFrozen sperrt nur gefrorene Eis-Items', () => {
+  assert.equal(isFrozen({ id: 'i0', type: 'milch', fx: 'ice', frozen: 2 }), true);
+  assert.equal(isFrozen({ id: 'i0', type: 'milch', fx: 'ice', frozen: 0 }), false);
+  assert.equal(isFrozen({ id: 'i0', type: 'milch' }), false);
+});
+
+test('moveItem taut Eis bei jedem Zug auf und bleibt immutable', () => {
+  const bins = [[{ id: 'i0', type: 'milch', fx: 'ice', frozen: 2 }], []];
+  const next = moveItem(bins, 0, 0, 1);
+
+  assert.equal(next[1][0].frozen, 1);
+  assert.equal(bins[0][0].frozen, 2, 'der alte Zustand bleibt stehen');
+});
+
+test('wouldExplode nur bei Bombe auf fremder Sorte', () => {
+  const bomb = { id: 'i0', type: 'konserve', fx: 'bomb' };
+
+  assert.equal(wouldExplode([], bomb), false);
+  assert.equal(wouldExplode([{ id: 'i1', type: 'konserve' }], bomb), false);
+  assert.equal(wouldExplode([{ id: 'i1', type: 'milch' }], bomb), true);
+  assert.equal(wouldExplode([{ id: 'i1', type: 'milch' }], { id: 'i2', type: 'milch' }), false);
 });

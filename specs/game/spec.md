@@ -34,7 +34,9 @@ Ein Level steht in `src/levels.js`:
 
 - `name` ist der Name in der Kopfzeile.
 - `capacity` ist die Zahl der Plätze je Fach. Erlaubt sind 3 und 4.
-- `bins` ist ein Array je Fach, von links nach rechts. Die letzte Sorte liegt rechts.
+- `bins` ist ein Array je Fach, von links nach rechts. Die letzte Sorte liegt rechts. Ein Eintrag ist eine Sorte als Text oder ein Objekt `{ type, fx, frozen }` mit Sonderregel.
+- `locked` ist optional: Indizes verschlossener Fächer. Nur ein Item mit `fx: 'key'` öffnet ein verschlossenes Fach.
+- `showcase` ist optional: Showcase-Level mit Sonderregeln stehen außerhalb der Schwierigkeits-Reihenfolge.
 
 Der Spielzustand ist ein Array von Fächern. Ein Item im Zustand hat die Form
 `{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält das Item
@@ -64,6 +66,9 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 | R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
 | R5 | Ein Zug legt das Item rechts an das Zielfach. | `moveItem` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
+| R7 | Ein verschlossenes Fach nimmt nur den Schlüssel (`fx: 'key'`) auf; der Schlüssel öffnet es dauerhaft. | `main.js` |
+| R8 | Gefrorene Items (`fx: 'ice'`) sind nicht greifbar; jeder Zug taut alle Eis-Items um 1 auf. | `isFrozen`, `moveItem` |
+| R9 | Eine Bombe (`fx: 'bomb'`) auf einer fremden Sorte lässt das Level neu starten. | `wouldExplode` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
 
@@ -77,7 +82,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Jede Sorte kommt in einem Level genau `capacity`-mal vor. | `tools/levels.mjs` |
 | Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
-| Die Schwierigkeit steigt von Level zu Level. Sie ist die Zahl der Züge in der Lösung; bei Gleichstand zählt die Zahl der wandernden Items. | `tools/levels.mjs` |
+| Die Schwierigkeit fällt von Level zu Level nicht ab (Showcase-Level ausgenommen). Sie ist die Zahl der Züge in der Lösung; bei Gleichstand zählt die Zahl der wandernden Items. | `tools/levels.mjs` |
 | Die Ergebnisse liegen in `localStorage` und bleiben über Versionen erhalten; nur der Nutzer setzt sie zurück. | `tests/progress.test.js` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
 | Die Seite lädt und zeichnet das erste Level. | `tests/app.test.js` |
@@ -120,6 +125,9 @@ Die Meldungen lauten:
 - `Fach n ist fertig.`
 - `Sorte liegt in Fach n.`
 - `Fach n ist voll.`
+- `Fach n ist verschlossen.`
+- `Noch gefroren.`
+- `Die Bombe ist explodiert!`
 - `Ergebnisse zurückgesetzt.`
 - Der Satz aus `#done` für den Sieg
 
