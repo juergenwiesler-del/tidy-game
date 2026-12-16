@@ -56,14 +56,22 @@ function itemElement(item) {
   const known = itemEls.get(item.id);
   if (known) return known;
 
+  const wrap = document.createElement('span');
+  wrap.classList.add('item-wrap');
+  wrap.dataset.id = item.id;
+  if (item.fx === 'key') wrap.classList.add('fx-key');
+  if (item.fx === 'ice') wrap.classList.add('fx-ice');
+  if (item.fx === 'bomb') wrap.classList.add('fx-bomb');
+
   const img = document.createElement('img');
   img.classList.add('item');
   img.dataset.id = item.id;
   img.src = TYPES[item.type].img;
   img.alt = '';
   img.draggable = false;
-  itemEls.set(item.id, img);
-  return img;
+  wrap.append(img);
+  itemEls.set(item.id, wrap);
+  return wrap;
 }
 
 /**
@@ -81,21 +89,27 @@ function fillItems(itemsEl, items) {
 
 /**
  * Schreibt den Zustand ins DOM: Items, Markierungen, Fortschritt, Meldung.
- * @param {{ level: { capacity: number, bins: string[][] }, bins: { id: string, type: string }[][] }} state
+ * @param {{ level: { capacity: number, bins: unknown[][] }, bins: { id: string, type: string }[][], locks: Set<number> }} state
  */
 export function paint(state) {
-  const { level, bins } = state;
+  const { level, bins, locks } = state;
   let complete = 0;
 
   bins.forEach((items, index) => {
     const { bin, itemsEl } = binEls[index];
     const finished = isComplete(items, level.capacity);
+    const locked = locks.has(index);
     const names = items.map((item) => TYPES[item.type].name);
 
     if (finished) complete += 1;
     fillItems(itemsEl, items);
     bin.classList.toggle('complete', finished);
-    bin.setAttribute('aria-label', `Fach ${index + 1}: ${names.length > 0 ? names.join(', ') : 'leer'}`);
+    bin.classList.toggle('locked', locked);
+    const stateText = locked ? 'verschlossen, ' : '';
+    bin.setAttribute(
+      'aria-label',
+      `Fach ${index + 1}: ${stateText}${names.length > 0 ? names.join(', ') : 'leer'}`,
+    );
   });
 
   progressEl.textContent = `${complete} / ${typeCount} Sorten sortiert`;

@@ -3,19 +3,45 @@
 
 /**
  * Ein Item. `id` bindet das Item an sein Bildelement, damit ein Umlegen die
- * Animation nicht verliert. `type` ist der Schlüssel aus types.js.
- * @typedef {{ id: string, type: string }} Item
+ * Animation nicht verliert. `type` ist der Schlüssel aus types.js. `fx` ist
+ * eine Sonderregel (zum Beispiel `ice` oder `bomb`), `frozen` zählt bei
+ * Eis die Züge bis zum Auftauen.
+ * @typedef {{ id: string, type: string, fx?: string, frozen?: number }} Item
  */
 
 /**
  * Baut den Startzustand eines Levels. Die Nummern sind fest, damit ein Neustart
- * dieselben Elemente behält.
- * @param {{ bins: string[][] }} level
+ * dieselben Elemente behält. Ein Fach Eintrag ist entweder eine Sorte als
+ * Text oder ein Objekt mit Sorte und Sonderregel.
+ * @param {{ bins: (string | { type: string, fx?: string, frozen?: number })[][] }} level
  * @returns {Item[][]}
  */
 export function createBins(level) {
   let count = 0;
-  return level.bins.map((bin) => bin.map((type) => ({ id: `i${count++}`, type })));
+  return level.bins.map((bin) =>
+    bin.map((entry) => {
+      const item = typeof entry === 'string' ? { type: entry } : { ...entry };
+      return { id: `i${count++}`, ...item };
+    }),
+  );
+}
+
+/**
+ * Ist das Item noch gefroren? Gefrorene Items sind nicht greifbar.
+ * @param {Item} item
+ */
+export function isFrozen(item) {
+  return item.fx === 'ice' && (item.frozen ?? 0) > 0;
+}
+
+/**
+ * Explodiert die Bombe, wenn das Item in dieses Fach gelegt wird? Eine Bombe
+ * verträgt nur leere Fächer oder Fächer mit derselben Sorte.
+ * @param {Item[]} bin
+ * @param {Item} item
+ */
+export function wouldExplode(bin, item) {
+  return item.fx === 'bomb' && bin.some((other) => other.type !== item.type);
 }
 
 /**
@@ -57,7 +83,7 @@ export function isGrabbable(bin, capacity) {
 
 /**
  * Legt ein Item um und gibt einen neuen Zustand zurück. Der alte Zustand
- * bleibt unberührt.
+ * bleibt unberührt. Jeder Zug taut gefrorene Items um einen Zähler auf.
  * @param {Item[][]} bins
  * @param {number} from
  * @param {number} index
@@ -65,8 +91,16 @@ export function isGrabbable(bin, capacity) {
  * @returns {Item[][]}
  */
 export function moveItem(bins, from, index, to) {
-  const next = bins.map((bin) => bin.slice());
+  // Eis-Items werden kopiert, damit der alte Zustand unberührt bleibt.
+  const next = bins.map((bin) =>
+    bin.map((item) => (item.fx === 'ice' ? { ...item } : item)),
+  );
   const [item] = next[from].splice(index, 1);
   next[to].push(item);
+  for (const bin of next) {
+    for (const entry of bin) {
+      if (entry.fx === 'ice' && entry.frozen > 0) entry.frozen -= 1;
+    }
+  }
   return next;
 }

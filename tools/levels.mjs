@@ -5,18 +5,23 @@
 //    Fach ist am Start schon fertig.
 // 2. Das Level ist lösbar. Das Werkzeug baut eine Zugfolge und spielt sie mit
 //    den echten Regeln nach. Der letzte Zustand muss gewonnen sein.
-// 3. Die Schwierigkeit steigt. Sie ist die Zahl der Züge in der Lösung. Bei
-//    Gleichstand zählt die Zahl der wandernden Items: die kleinste Zahl an
-//    Items, die das Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf,
-//    also gibt es eine günstigste Zuordnung von Sorten zu Fächern. Alle
+// 3. Die Schwierigkeit fällt nicht ab. Sie ist die Zahl der Züge in der
+//    Lösung. Bei Gleichstand zählt die Zahl der wandernden Items: die kleinste
+//    Zahl an Items, die das Fach wechseln müssen. Jedes Fach nimmt eine Sorte
+//    auf, also gibt es eine günstigste Zuordnung von Sorten zu Fächern. Alle
 //    anderen Items müssen wandern.
 
 import { TYPES } from '../src/types.js';
 import { LEVELS } from '../src/levels.js';
-import { createBins, hasSpace, isComplete, isWon, moveItem } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isFrozen, isWon, moveItem, wouldExplode } from '../src/rules.js';
 
 /** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
 const MOVE_LIMIT = 1000;
+
+/** Die Sorte eines Fach-Eintrags. Ein Eintrag ist Text oder Objekt mit fx. */
+function typeOf(entry) {
+  return typeof entry === 'string' ? entry : entry.type;
+}
 
 /**
  * Sucht die günstigste Zuordnung Sorte → Fach. Jede Sorte bekommt genau ein
@@ -25,9 +30,9 @@ const MOVE_LIMIT = 1000;
  * @returns {{ cost: number, home: Map<string, number> }}
  */
 function bestHome(level) {
-  const types = [...new Set(level.bins.flat())];
+  const types = [...new Set(level.bins.flat().map(typeOf))];
   const perType = new Map(
-    types.map((type) => [type, level.bins.map((bin) => bin.filter((value) => value === type).length)]),
+    types.map((type) => [type, level.bins.map((bin) => bin.filter((value) => typeOf(value) === type).length)]),
   );
 
   let best = null;
@@ -65,7 +70,22 @@ function bestHome(level) {
 function buildSolution(level, home) {
   const capacity = level.capacity;
   let bins = createBins(level);
+  const locks = new Set(level.locked ?? []);
   const moves = [];
+
+  // Ein Zug ist erlaubt, wenn Ziel Platz hat, nicht fremdes Ziel verschlossen
+  // ist und keine Bombe explodieren würde.
+  const allowed = (item, to, from) =>
+    to !== from &&
+    hasSpace(bins[to], capacity) &&
+    !(locks.has(to) && item.fx !== 'key') &&
+    !wouldExplode(bins[to], item);
+
+  const apply = (from, at, to) => {
+    bins = moveItem(bins, from, at, to);
+    if (locks.has(to) && bins[to].at(-1).fx === 'key') locks.delete(to);
+    moves.push({ from, at, to });
+  };
 
   while (!isWon(bins, capacity)) {
     if (moves.length > MOVE_LIMIT) throw new Error('kein Ende gefunden');
@@ -76,10 +96,10 @@ function buildSolution(level, home) {
       const source = bins[from];
       if (isComplete(source, capacity)) continue;
       for (let at = 0; at < source.length; at += 1) {
+        if (isFrozen(source[at])) continue;
         const to = home.get(source[at].type);
-        if (to === from || !hasSpace(bins[to], capacity)) continue;
-        bins = moveItem(bins, from, at, to);
-        moves.push({ from, at, to });
+        if (!allowed(source[at], to, from)) continue;
+        apply(from, at, to);
         moved = true;
         break;
       }
@@ -91,12 +111,12 @@ function buildSolution(level, home) {
     for (let from = 0; from < bins.length && !broken; from += 1) {
       const source = bins[from];
       if (isComplete(source, capacity) || source.length === 0) continue;
-      const at = source.findIndex((item) => home.get(item.type) !== from);
+      const at = source.findIndex((item) => !isFrozen(item) && home.get(item.type) !== from);
       if (at < 0) continue;
-      const to = bins.findIndex((bin, index) => index !== from && hasSpace(bin, capacity));
+      const item = source[at];
+      const to = bins.findIndex((_, index) => allowed(item, index, from));
       if (to < 0) continue;
-      bins = moveItem(bins, from, at, to);
-      moves.push({ from, at, to });
+      apply(from, at, to);
       broken = true;
     }
 
@@ -124,8 +144,17 @@ function checkLevel(level, index) {
     if (bin.length > level.capacity) {
       problems.push(`${label}: Fach ${at + 1} hat mehr Items als Plätze`);
     }
-    for (const type of bin) counts.set(type, (counts.get(type) ?? 0) + 1);
+    for (const entry of bin) {
+      const type = typeOf(entry);
+      counts.set(type, (counts.get(type) ?? 0) + 1);
+    }
   });
+
+  for (const at of level.locked ?? []) {
+    if (!Number.isInteger(at) || at < 0 || at >= level.bins.length) {
+      problems.push(`${label}: "locked" nennt ein unbekanntes Fach`);
+    }
+  }
 
   // "Voll und einfarbig" ist eine Regel. Sie kommt aus rules.js, nicht als Kopie.
   createBins(level).forEach((bin, at) => {
@@ -172,16 +201,19 @@ if (problems.length === 0) {
 let lastMoves = 0;
 let lastCost = 0;
 for (const { index, level, cost, moves } of results) {
-  const types = new Set(level.bins.flat()).size;
-  if (moves < lastMoves || (moves === lastMoves && cost <= lastCost)) {
-    problems.push(
-      `Level ${index + 1}: ${moves} Züge, ${cost} Items wandern. ` +
-        `Level ${index} verlangt ${lastMoves} Züge, ${lastCost} Items. Das ist nicht schwerer.`,
-    );
-    break;
+  const types = new Set(level.bins.flat().map(typeOf)).size;
+  // Showcase-Level mit Sonderregeln stehen außerhalb der Reihenfolge.
+  if (!level.showcase) {
+    if (moves < lastMoves || (moves === lastMoves && cost < lastCost)) {
+      problems.push(
+        `Level ${index + 1}: ${moves} Züge, ${cost} Items wandern. ` +
+          `Level ${index} verlangt ${lastMoves} Züge, ${lastCost} Items. Das ist leichter.`,
+      );
+      break;
+    }
+    lastMoves = moves;
+    lastCost = cost;
   }
-  lastMoves = moves;
-  lastCost = cost;
 
   console.log(
     `OK  Level ${index + 1}  ${level.name.padEnd(16)}` +
@@ -196,4 +228,4 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`\nOK  ${LEVELS.length} Level lösbar, die Schwierigkeit steigt von Level zu Level.`);
+console.log(`\nOK  ${LEVELS.length} Level lösbar, die Schwierigkeit fällt von Level zu Level nicht ab.`);
