@@ -7,7 +7,8 @@ Das Projekt steht unter der Lizenz MIT.
 - Lizenztext: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE
 - Bildstil: 3D, 256 × 256 Pixel, transparenter Hintergrund
 
-Die Dateien sind unverändert übernommen. Nur der Dateiname ist deutsch.
+Die Bilder sind auf den Inhalt beschnitten und wieder auf 256 × 256 Pixel gesetzt.
+So füllt jede Sache ihr Feld besser. Nur der Dateiname ist deutsch.
 
 | Datei | Name im Quellprojekt | Pfad im Quellprojekt |
 | --- | --- | --- |
