@@ -2,6 +2,17 @@
 
 Regeln für KI-Agenten in diesem Repository.
 
+## Karte
+
+Hier steht, was wo liegt.
+
+- `specs/game/spec.md` — der Soll-Zustand des Spiels.
+- `docs/adrs/` — Entscheidungen mit Begründung.
+- `tasks/` — Aufträge. Eine Datei je Auftrag, `PBI-NNN-kurztitel.md`, Vorlage:
+  `tasks/vorlage.md`.
+- `CONTRIBUTING.md` — der Ablauf für Menschen.
+- `.vibe/skills/review/SKILL.md` — das Review vor dem Pull Request.
+
 ## Sprache
 
 Nutze **ASD-STE100** (Simplified Technical English, Issue 9) für alle Texte:
@@ -11,6 +22,12 @@ Code-Kommentare, Commits, Dokumentation und Antworten. Die wichtigsten Regeln:
 - Schreibe aktiv. Nutze den Imperativ für Anweisungen.
 - Nutze ein Wort für eine Sache.
 - Erkläre einen Fachbegriff beim ersten Gebrauch.
+- Nutze den englischen Begriff, wenn er der gängige ist. Beispiele: Branch,
+  Commit, Pull Request, Merge, Issue, Spec, Test, Build, Workflow, Item.
+- Übersetze nicht, was auf Englisch klarer ist. Begriffe aus dem Spiel bleiben
+  deutsch: Fach, Sorte, Regal.
+- Erfinde keine deutsche Fassung für einen englischen Begriff. „Stacking
+  Context“ bleibt „Stacking Context“, nicht „Stapelkontext“.
 
 Für deutsche Texte gelten die Regeln sinngemäß.
 
@@ -25,8 +42,8 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 
 Wenn die Nutzerin einen Pull Request will:
 
-1. Starte die Vorprüfung als Station. Der Ablauf steht in
-   `.vibe/skills/vorpruefung/SKILL.md`. Ein zweiter Sub-Agent liest den Diff
+1. Starte das Review als Station. Der Ablauf steht in
+   `.vibe/skills/review/SKILL.md`. Ein zweiter Sub-Agent liest den Diff
    gegen `main` und die betroffenen Dateien. Ein Sub-Agent ist ein eigener
    Agent mit eigenem Kontext. Er prüft vier Maßstäbe:
    - **Spec**: Der Code hält `specs/game/spec.md` ein.
@@ -87,9 +104,9 @@ Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
 
 ## Regal
 
-Das Regal ist ein Stapelkontext. Ein Stapelkontext bestimmt, welche Elemente
+Das Regal ist ein Stacking Context. Ein Stacking Context bestimmt, welche Elemente
 vor anderen erscheinen. Trage keinen `z-index` an `.bin` oder `.bin-items` ein.
-Ein `z-index` am Vorfahr begrenzt das Item auf diesen Stapel. Dann deckt der
+Ein `z-index` am Vorfahr begrenzt das Item auf diesen Stacking Context. Dann deckt der
 Rahmen das gezogene Item zu. Die Zahlen stehen in `styles.css`.
 
 ## Umgebung
@@ -107,6 +124,8 @@ Rahmen das gezogene Item zu. Die Zahlen stehen in `styles.css`.
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
+- Eine neue Anforderung wird zuerst eine Datei in `tasks/`. Der Auftrag nennt
+  Direktive, Abnahme und Nicht-Ziel.
 - Lies `specs/game/spec.md`, bevor du das Verhalten änderst.
 - Frage nach, wenn eine Angabe fehlt und das Ergebnis davon abhängt. Nenne die
   Optionen und deine Empfehlung.

@@ -2,6 +2,8 @@
 
 ## Vor dem Bauen
 
+Ein Auftrag steht als Datei in `tasks/`, Vorlage `tasks/vorlage.md`.
+
 Eine Änderung am Verhalten beginnt in `specs/game/spec.md`. Die Spec nennt die
 Regeln, die Invarianten und den Vertrag der Oberfläche. Der Code folgt der Spec,
 nicht umgekehrt.
@@ -16,8 +18,8 @@ Große Entscheidungen gehören als ADR in `docs/adrs/`.
    git switch -c feat/meine-änderung
    ```
 2. Änderung committen (siehe Commit-Nachrichten unten).
-3. Vorprüfung: Der Ablauf und die Maßstäbe stehen in `AGENTS.md`. Die Station
-   startet mit `.vibe/skills/vorpruefung/SKILL.md`.
+3. Review: Der Ablauf und die Maßstäbe stehen in `AGENTS.md`. Die Station
+   startet mit `.vibe/skills/review/SKILL.md`.
 4. Prüfung laufen lassen: `python3 tools/check.py`.
 5. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash
@@ -50,7 +52,7 @@ Eine logische Änderung pro Commit.
 Die Vorlage `.github/pull_request_template.md` füllt die Abschnitte vor:
 
 - **Was** ändert sich (ein bis drei Stichpunkte).
-- **Warum** — Auslöser, Issue-Bezug, behobener Fehler.
+- **Warum** — Auslöser, Auftrag in `tasks/`, behobener Fehler.
 - **Wie geprüft** — Befehl und dessen Ergebnis, oder der manuelle Weg.
 
 ## Definition of Done
@@ -59,5 +61,5 @@ Die Vorlage `.github/pull_request_template.md` füllt die Abschnitte vor:
 - [ ] Spec und ADRs passen noch zum Verhalten
 - [ ] `README.md` stimmt noch mit der Einrichtung überein
 - [ ] keine Secrets, keine Debug-Ausgaben, keine fremden Änderungen im Diff
-- [ ] Vorprüfung gelaufen, jeder Fund behoben oder begründet
+- [ ] Review gelaufen, jeder Fund behoben oder begründet
 - [ ] PR-Beschreibung nennt Was, Warum und Wie geprüft

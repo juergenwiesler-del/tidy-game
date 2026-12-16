@@ -1,4 +1,4 @@
-// Rauchtest: die Seite laden und das erste Level zeichnen lassen.
+// Smoke Test: die Seite laden und das erste Level zeichnen lassen.
 // Aufruf: node --test tests/app.test.js
 //
 // Es gibt kein DOM in Node. Der Stub unten deckt genau die Teile ab, die
