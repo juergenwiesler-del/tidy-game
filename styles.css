@@ -5,22 +5,15 @@
    das Merkmal data-slots am Regal wählt das Raster. Die Sachen sind 3D-Bilder. */
 
 :root {
-  --ink: #4a3527;
-  --ink-soft: #8a6a52;
-  --ink-strong: #7a4a24;
-  --wall-top: #fdf7ec;
-  --wall-bottom: #eee0cd;
-  --wood-light: #e9cba1;
-  --wood: #d0a06c;
-  --wood-dark: #a97a45;
-  --bin-top: #faf0e0;
-  --bin-bottom: #ecdbc0;
-  --accent: #d97a2b;
+  --ink: #2f3d4d;
+  --ink-soft: #657487;
+  --ink-strong: #254766;
+  --wall-top: #f7f9fc;
+  --wall-bottom: #e9eff5;
+  --accent: #3478bd;
   --text-on-good: #ffffff;
-  --good: #4d9668;
-  --radius: 22px;
-  /* Glanzkante und Schattenkante der hellen Knöpfe */
-  --pill-inset: inset 0 1px 0 #ffffff, inset 0 -2px 3px rgb(170 130 90 / 28%);
+  --good: #438a69;
+  --radius: 12px;
 }
 
 * {
@@ -36,7 +29,6 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Helle Wand: warmes Creme, oben heller */
   background:
     radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 70%) 0%, transparent 60%),
     linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bottom) 100%);
@@ -72,13 +64,12 @@ body {
 .stage {
   position: relative;
   padding: 1rem 1rem 1.1rem;
+  border: 1px solid #d6e0ea;
   border-radius: var(--radius);
-  background: linear-gradient(168deg, #fffefa 0%, #fbf3e6 55%, #f2e6d3 100%);
+  background: linear-gradient(168deg, #ffffff 0%, #f5f8fb 55%, #edf2f7 100%);
   box-shadow:
-    inset 0 3px 0 rgb(255 255 255 / 90%),
-    inset 0 -10px 20px rgb(170 130 90 / 14%),
-    0 16px 28px -12px rgb(110 75 45 / 35%),
-    0 4px 8px rgb(110 75 45 / 12%);
+    inset 0 2px 0 rgb(255 255 255 / 90%),
+    0 8px 18px -12px rgb(42 65 88 / 24%);
   display: flex;
   flex-direction: column;
   gap: 0.8rem;
@@ -99,6 +90,16 @@ body {
   gap: 0.3rem;
 }
 
+.arrow,
+.reset {
+  border: 1px solid #cbd9e6;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6eef7 100%);
+  color: #285276;
+  box-shadow: 0 2px 4px rgb(39 70 100 / 14%);
+  transition: transform 140ms ease;
+}
+
 .level-name {
   margin: 0;
   font-size: 0.82rem;
@@ -112,22 +113,15 @@ body {
   width: 1.9rem;
   height: 1.9rem;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #fffdf6 0%, #f0e0c6 100%);
-  color: var(--ink-strong);
   font: inherit;
   font-size: 0.9rem;
   font-weight: 800;
   line-height: 1;
   cursor: pointer;
-  box-shadow:
-    var(--pill-inset),
-    0 2px 5px rgb(140 100 60 / 18%);
-  transition: transform 140ms ease;
 }
 
-.arrow:hover {
+.arrow:hover,
+.reset:hover {
   transform: translateY(-1px);
 }
 
@@ -137,66 +131,132 @@ body {
   font-weight: 800;
   font-size: 0.82rem;
   padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fff9ec 0%, #f2e3c8 100%);
-  color: #83552a;
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -2px 3px rgb(180 140 90 / 28%),
-    0 2px 5px rgb(140 100 60 / 18%);
+  border: 1px solid #cbdcec;
+  border-radius: 6px;
+  background: #e8f1fa;
+  color: #285276;
 }
 
 .hint {
   margin: -0.35rem 0 0;
   font-size: 0.85rem;
-  color: #75563c;
+  color: #5d7084;
 }
 
 /* Das Regal: Holzrahmen mit Raster aus Fächern */
 .shelf {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 20px;
+  gap: 0.55rem;
+  padding: 0.8rem 0.7rem 1.15rem;
+  border: 8px solid #a16d3d;
+  border-top-color: #bc8a55;
+  border-bottom-color: #895b32;
+  border-radius: 3px;
   background:
-    repeating-linear-gradient(90deg, rgb(120 80 40 / 7%) 0 5px, transparent 5px 13px),
-    linear-gradient(180deg, var(--wood-light) 0%, var(--wood) 45%, var(--wood-dark) 100%);
+    repeating-linear-gradient(90deg, rgb(104 66 32 / 12%) 0 3px, transparent 3px 13px),
+    linear-gradient(180deg, #d8ad78 0%, #c28f58 48%, #ae7945 100%);
   box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 55%),
-    inset 0 -3px 0 rgb(110 70 35 / 30%),
-    0 10px 18px -8px rgb(110 75 45 / 45%);
+    inset 0 2px 0 rgb(255 255 255 / 48%),
+    inset 0 -4px 0 rgb(81 48 22 / 35%),
+    0 8px 12px -5px rgb(77 48 25 / 50%);
+  transform: perspective(1000px) rotateX(0.7deg);
+  transform-origin: center top;
+}
+
+.shelf::before {
+  position: absolute;
+  z-index: 2;
+  top: -0.5rem;
+  right: -0.45rem;
+  left: -0.45rem;
+  height: 0.75rem;
+  border: 1px solid #875a31;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgb(104 66 32 / 11%) 0 3px, transparent 3px 13px),
+    linear-gradient(180deg, #e1bc8b 0%, #bd8952 58%, #9a693b 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 50%),
+    0 4px 5px rgb(77 48 25 / 32%);
+  content: "";
+}
+
+.shelf::after {
+  position: absolute;
+  z-index: 2;
+  right: -0.5rem;
+  bottom: -0.8rem;
+  left: -0.5rem;
+  height: 0.9rem;
+  border: 1px solid #81552d;
+  border-radius: 2px 2px 4px 4px;
+  background:
+    repeating-linear-gradient(90deg, rgb(104 66 32 / 11%) 0 3px, transparent 3px 13px),
+    linear-gradient(180deg, #c8955e 0%, #a97644 58%, #8a5a31 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 40%),
+    0 7px 10px rgb(77 48 25 / 35%);
+  content: "";
 }
 
 /* Ein Fach: helle Nische, unten die Regalkante */
 .bin {
+  position: relative;
+  z-index: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   min-width: 0;
-  min-height: 5.6rem;
-  padding: 0.4rem 0.4rem 0.55rem;
-  border-radius: 11px;
-  background: linear-gradient(180deg, var(--bin-top) 0%, var(--bin-bottom) 100%);
+  min-height: 7.2rem;
+  padding: 0.5rem 0.35rem 0.78rem;
+  border: 3px solid #a47749;
+  border-top: 5px solid #81572f;
+  border-bottom-color: #d7b68a;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgb(91 58 31 / 34%) 0%, rgb(91 58 31 / 12%) 12%, transparent 31%),
+    linear-gradient(180deg, #f7ecd9 0%, #f8efdf 52%, #e8d5b8 100%);
   box-shadow:
-    inset 0 7px 10px rgb(150 110 65 / 26%),
-    inset 0 -4px 0 rgb(255 255 255 / 85%),
-    0 1px 0 rgb(255 255 255 / 70%);
+    inset 0 12px 12px rgb(92 59 32 / 24%),
+    inset 5px 0 7px rgb(92 59 32 / 13%),
+    inset -5px 0 7px rgb(92 59 32 / 13%),
+    inset 0 -7px 8px rgb(164 119 71 / 12%),
+    0 3px 5px rgb(78 49 25 / 26%);
   touch-action: manipulation;
   transition:
     box-shadow 150ms ease,
     background 150ms ease;
 }
 
+.bin::after {
+  position: absolute;
+  z-index: 2;
+  right: -1px;
+  bottom: -2px;
+  left: -1px;
+  height: 0.58rem;
+  border-top: 2px solid #f0d7b2;
+  background: linear-gradient(180deg, #d4b080 0%, #bd925f 48%, #97683b 100%);
+  box-shadow: 0 3px 4px rgb(75 47 26 / 24%);
+  content: "";
+  pointer-events: none;
+}
+
 /* Plaetze pro Fach: die Sachen stehen von links nach rechts. Drei ist der
    Regelfall, vier gilt für Level mit größeren Fächern. */
 .bin-items {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   justify-items: center;
   gap: 0.15rem;
   width: 100%;
+  padding-bottom: 0.2rem;
 }
 
 .shelf[data-slots='4'] .bin-items {
@@ -287,36 +347,25 @@ body {
 
 .reset {
   padding: 0.45rem 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f0e0c6 100%);
-  color: var(--ink-strong);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow:
-    var(--pill-inset),
-    0 3px 6px rgb(140 100 60 / 20%);
-  transition: transform 140ms ease;
-}
-
-.reset:hover {
-  transform: translateY(-1px);
 }
 
 .done {
   margin: 0;
   padding: 0.6rem 0.9rem;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #6bb287 0%, var(--good) 60%, #3d7c54 100%);
+  border: 1px solid #367554;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #64a983 0%, var(--good) 60%, #347552 100%);
   color: var(--text-on-good);
   font-weight: 800;
   text-align: center;
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 40%),
     inset 0 -5px 10px rgb(30 80 50 / 35%),
-    0 8px 14px -6px rgb(60 120 85 / 50%);
+    0 4px 8px -4px rgb(47 110 75 / 40%);
 }
 
 @keyframes nope {
