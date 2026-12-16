@@ -1,0 +1,116 @@
+# Spec: Tidy Game
+
+Diese Spec beschreibt den Soll-Zustand des Spiels. Der Code erfüllt sie. Eine
+Änderung am Verhalten beginnt hier.
+
+## Zweck
+
+Tidy Game ist ein Sortier-Spiel im Browser. Die Spielerin zieht Sachen in
+Fächer. Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. Sind
+alle Fächer fertig, ist das Level gewonnen.
+
+Das Spiel läuft ohne Build und ohne Abhängigkeiten. Ein Push auf `main`
+veröffentlicht die Seite über GitHub Pages.
+
+## Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Sache** | Ein Element im Regal. Eine Sache hat eine Nummer (`id`) und eine Sorte (`type`). |
+| **Sorte** | Die Art einer Sache, zum Beispiel `milch`. Die Sorten stehen in `src/items.js`. |
+| **Fach** | Ein Platz im Regal. Ein Level hat sechs Fächer. |
+| **Level** | Ein Startzustand aus Fächern und Sorten, mit eigenem Namen. |
+| **Zug** | Eine Sache aus einem Fach nehmen und oben auf ein anderes Fach legen. |
+| **fertig** | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. |
+| **gewonnen** | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. |
+
+## Datenmodell
+
+Ein Level steht in `src/levels.js`:
+
+```js
+{ name: 'Kleiner Vorrat', capacity: 3, bins: [['milch', 'schoko', 'milch'], [], …] }
+```
+
+- `name` ist der Name in der Kopfzeile.
+- `capacity` ist die Zahl der Plätze je Fach. Erlaubt sind 3 und 4.
+- `bins` ist ein Array je Fach, von unten nach oben. Die letzte Sorte liegt oben.
+
+Der Spielzustand ist ein Array von Fächern. Eine Sache im Zustand hat die Form
+`{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält die Sache
+ihr Bildelement, und die Bewegung bleibt weich.
+
+## Regeln
+
+Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
+
+| Nr. | Regel | Funktion |
+| --- | --- | --- |
+| R1 | Jede Sache ist greifbar, solange ihr Fach nicht fertig ist. | `isGrabbable` |
+| R2 | Ein Fach nimmt jede Sorte auf, solange ein Platz frei ist. | `hasSpace` |
+| R3 | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. | `isComplete` |
+| R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
+| R5 | Ein Zug legt die Sache oben auf das Zielfach. | `movePiece` |
+| R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
+
+Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
+
+## Invarianten
+
+Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
+
+| Invariante | Prüfung |
+| --- | --- |
+| Jede Sorte kommt in einem Level genau `capacity`-mal vor. | `tools/levels.mjs` |
+| Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
+| Jedes Level ist lösbar. | `tools/levels.mjs` |
+| Die Zahl der wandernden Sachen steigt von Level zu Level. | `tools/levels.mjs` |
+| Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
+| Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
+| Jede Dateireferenz existiert. | `tools/check.py` |
+
+Alle Prüfungen laufen mit `npm test`. Die CI startet denselben Befehl bei jedem
+Pull Request.
+
+## Oberfläche
+
+`src/view.js` zeichnet den Zustand ins DOM. `src/main.js` verbindet Zeiger,
+Regeln und Anzeige. Der Vertrag zwischen beiden:
+
+| Element | Aufgabe |
+| --- | --- |
+| `#shelf` | Hält die Fächer als `.bin` mit `data-index`. |
+| `#shelf[data-slots]` | Setzt die Spaltenzahl je Fach. `4` ergibt vier Spalten. |
+| `#progress` | Zeigt `n / m Sorten sortiert`. |
+| `#status` | Live-Zeile für die Vorlesehilfe. |
+| `#done` | Meldung für das Ende. Sie ist versteckt, solange das Level läuft. |
+| `#level-name` | Name und Nummer des Levels. |
+| `#prev`, `#next`, `#reset` | Level wechseln, Level neu starten. |
+| `document.title` | `Level n – Tidy Game`. |
+
+Ein Zeigerdruck gilt ab 6 Pixeln Strecke als Ziehen (`DRAG_THRESHOLD`). Kürzer
+ist ein Klick. Dann bewegt sich nichts.
+
+Die Meldungen lauten:
+
+- `Level n von m: Name.` beim Start
+- `Neu gestartet.`
+- `Fach n ist fertig.`
+- `Sorte liegt in Fach n.`
+- `Fach n ist voll.`
+- Der Satz aus `#done` für den Sieg
+
+Das Level läuft im Kreis. Nach dem letzten Level kommt das erste.
+
+## Nicht-Ziele
+
+- Kein Build, kein Bundler, keine Abhängigkeiten. Siehe ADR 0001.
+- Keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
+- Kein gespeicherter Fortschritt, kein Konto, kein Netzwerk.
+- Keine Level-Auswahl über die Adresse.
+- Kein `z-index` am Regal. Siehe ADR 0002.
+
+## Diese Spec ändern
+
+Eine Änderung am Verhalten beginnt hier. Danach folgen Code und Prüfung. Nenne
+die betroffene Regel oder Invariante im Pull Request.
