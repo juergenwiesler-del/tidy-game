@@ -2,7 +2,7 @@
 // Zustand und die Level-Daten und schreibt Klassen und Elemente.
 
 import { ITEMS } from './items.js';
-import { isComplete, isWon, countComplete } from './rules.js';
+import { isComplete, isWon } from './rules.js';
 
 /** Wie lange ein abweisendes Fach schüttelt. Länger als die Animation in styles.css. */
 const REFUSE_MS = 320;
@@ -13,6 +13,9 @@ const doneEl = document.querySelector('#done');
 
 /** Die Fächer als Elemente, in der Reihenfolge des Levels. */
 let binEls = [];
+
+/** Die Zahl der Sorten im laufenden Level. Sie ändert sich nur beim Wechsel. */
+let typeCount = 0;
 
 /** Die Bildelemente der Sachen, nach ihrer Nummer. */
 const pieceEls = new Map();
@@ -27,6 +30,7 @@ export function mount(level) {
   shelfEl.textContent = '';
   shelfEl.dataset.slots = String(level.capacity);
   shelfEl.setAttribute('aria-label', `Regal mit ${level.bins.length} Fächern`);
+  typeCount = new Set(level.bins.flat()).size;
 
   level.bins.forEach((_, index) => {
     const bin = document.createElement('div');
@@ -79,20 +83,20 @@ function fillItems(items, pieces) {
  */
 export function paint(state) {
   const { level, bins } = state;
+  let complete = 0;
 
   bins.forEach((pieces, index) => {
     const { bin, items } = binEls[index];
     const finished = isComplete(pieces, level.capacity);
     const names = pieces.map((piece) => ITEMS[piece.type].name);
 
+    if (finished) complete += 1;
     fillItems(items, pieces);
     bin.classList.toggle('complete', finished);
     bin.setAttribute('aria-label', `Fach ${index + 1}: ${names.length > 0 ? names.join(', ') : 'leer'}`);
   });
 
-  const complete = countComplete(bins, level.capacity);
-  const types = new Set(level.bins.flat()).size;
-  progressEl.textContent = `${complete} / ${types} Sorten sortiert`;
+  progressEl.textContent = `${complete} / ${typeCount} Sorten sortiert`;
   doneEl.hidden = !isWon(bins, level.capacity);
 }
 

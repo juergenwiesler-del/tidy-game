@@ -70,12 +70,3 @@ export function movePiece(bins, from, index, to) {
   next[to].push(piece);
   return next;
 }
-
-/**
- * Zählt die fertigen Fächer.
- * @param {Piece[][]} bins
- * @param {number} capacity
- */
-export function countComplete(bins, capacity) {
-  return bins.filter((bin) => isComplete(bin, capacity)).length;
-}

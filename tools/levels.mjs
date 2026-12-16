@@ -123,10 +123,14 @@ function checkLevel(level, index) {
     if (bin.length > level.capacity) {
       problems.push(`${label}: Fach ${at + 1} hat mehr Sachen als Plätze`);
     }
-    if (bin.length === level.capacity && bin.every((type) => type === bin[0])) {
+    for (const type of bin) counts.set(type, (counts.get(type) ?? 0) + 1);
+  });
+
+  // "Voll und einfarbig" ist eine Regel. Sie kommt aus rules.js, nicht als Kopie.
+  createBins(level).forEach((bin, at) => {
+    if (isComplete(bin, level.capacity)) {
       problems.push(`${label}: Fach ${at + 1} ist am Start schon fertig`);
     }
-    for (const type of bin) counts.set(type, (counts.get(type) ?? 0) + 1);
   });
 
   for (const [type, count] of counts) {

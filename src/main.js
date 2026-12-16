@@ -18,11 +18,8 @@ const prevEl = document.querySelector('#prev');
 const nextEl = document.querySelector('#next');
 const nameEl = document.querySelector('#level-name');
 
-/** Das laufende Level. */
+/** Das laufende Level. Seine Nummer ist sein Platz in LEVELS. */
 let current = LEVELS[0];
-
-/** Seine Nummer in LEVELS. */
-let index = 0;
 
 /** Der Spielzustand: ein Array je Fach, von unten nach oben. */
 let bins = [];
@@ -38,6 +35,13 @@ function say(text) {
 /** Zeichnet den Zustand. */
 function draw() {
   paint({ level: current, bins });
+}
+
+/** Setzt das laufende Level auf seinen Startzustand zurück. */
+function reset() {
+  bins = createBins(current);
+  drag = null;
+  draw();
 }
 
 /**
@@ -58,15 +62,14 @@ function announce(text, binIndex) {
  * @param {number} at
  */
 function start(at) {
-  index = (at + LEVELS.length) % LEVELS.length;
-  current = LEVELS[index];
-  bins = createBins(current);
-  drag = null;
+  current = LEVELS[(at + LEVELS.length) % LEVELS.length];
   mount(current);
-  nameEl.textContent = `Level ${index + 1} von ${LEVELS.length}: ${current.name}`;
-  document.title = `Level ${index + 1} – Tidy Game`;
-  draw();
-  say(`Level ${index + 1} von ${LEVELS.length}: ${current.name}.`);
+  reset();
+  const position = LEVELS.indexOf(current) + 1;
+  const label = `Level ${position} von ${LEVELS.length}: ${current.name}`;
+  nameEl.textContent = label;
+  document.title = `Level ${position} – Tidy Game`;
+  say(`${label}.`);
 }
 
 /** Beendet das Ziehen und setzt die Sache an ihren Platz zurück. */
@@ -80,14 +83,23 @@ function endDrag() {
 }
 
 /**
+ * Das Fach unter einem Punkt, wenn es nicht das eigene ist. Sonst -1.
+ * @param {{ x: number, y: number }} point
+ * @param {number} from
+ */
+function otherBin(point, from) {
+  const target = binAt(point);
+  return target === from ? -1 : target;
+}
+
+/**
  * Hebt das Fach unter dem Zeiger hervor, wenn es die Sache aufnimmt.
  * @param {{ x: number, y: number }} point
  * @param {number} from
  */
 function markTarget(point, from) {
-  const target = binAt(point);
-  const fits = target !== -1 && target !== from && hasSpace(bins[target], current.capacity);
-  markOver(fits ? target : -1);
+  const target = otherBin(point, from);
+  markOver(target !== -1 && hasSpace(bins[target], current.capacity) ? target : -1);
 }
 
 shelfEl.addEventListener('pointerdown', (event) => {
@@ -145,10 +157,10 @@ document.addEventListener('pointerup', (event) => {
   if (!drag || event.pointerId !== drag.id) return;
 
   const { from, pieceIndex, type, moved } = drag;
-  const target = moved ? binAt({ x: event.clientX, y: event.clientY }) : -1;
+  const target = moved ? otherBin({ x: event.clientX, y: event.clientY }, from) : -1;
   endDrag();
 
-  if (target === -1 || target === from) return;
+  if (target === -1) return;
 
   if (!hasSpace(bins[target], current.capacity)) {
     shake(target);
@@ -165,13 +177,11 @@ document.addEventListener('pointercancel', () => {
   if (drag) endDrag();
 });
 
-prevEl.addEventListener('click', () => start(index - 1));
-nextEl.addEventListener('click', () => start(index + 1));
+prevEl.addEventListener('click', () => start(LEVELS.indexOf(current) - 1));
+nextEl.addEventListener('click', () => start(LEVELS.indexOf(current) + 1));
 
 resetEl.addEventListener('click', () => {
-  bins = createBins(current);
-  drag = null;
-  draw();
+  reset();
   say('Neu gestartet.');
 });
 
