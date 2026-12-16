@@ -105,7 +105,7 @@ tools/check.py              die Prüfung, siehe oben
 tools/add-type.py           holt ein Bild aus dem Emoji-Projekt
 assets/types/               Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
-.vibe/skills/vorpruefung/   Station für die Vorprüfung vor dem Pull Request
+.vibe/skills/review/        Station für das Review vor dem Pull Request
 .github/workflows/check.yml Prüfung bei jedem Pull Request
 package.json                sagt Node, dass src/ aus ES-Modulen besteht
 ```
@@ -140,7 +140,7 @@ Die Seite hat eine Kette und vier Tore:
 
 ```text
 Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
-         →  Vorprüfung  →  Pull Request  →  Merge  →  Pages
+         →  Review  →  Pull Request  →  Merge  →  Pages
 ```
 
 - **Auftrag:** Eine Datei in `tasks/` nennt Direktive, Kontext, Abnahme und
@@ -149,8 +149,8 @@ Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
   Verhalten beginnt dort.
 - **Prüfung:** `python3 tools/check.py` und die CI prüfen. Ohne grünen Lauf gibt
   es keinen Merge.
-- **Vorprüfung:** Ein zweiter Agent liest den Diff gegen Spec, KISS, DRY und
-  YAGNI. Der Ablauf steht in `.vibe/skills/vorpruefung/SKILL.md`.
+- **Review:** Ein zweiter Agent liest den Diff gegen Spec, KISS, DRY und
+  YAGNI. Der Ablauf steht in `.vibe/skills/review/SKILL.md`.
 - **Merge:** Entscheidet die Nutzerin. Pages veröffentlicht danach automatisch.
 
 ## Mitarbeit

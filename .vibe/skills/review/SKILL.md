@@ -1,9 +1,9 @@
 ---
-name: vorpruefung
-description: Lädt vor einem Pull Request oder wenn die Nutzerin eine Prüfung des Diffs verlangt. Ein zweiter Agent liest den Diff gegen main und die Spec und meldet Funde.
+name: review
+description: Lädt vor einem Pull Request oder wenn die Nutzerin ein Review des Diffs verlangt. Ein zweiter Agent liest den Diff gegen main und die Spec und meldet Funde.
 ---
 
-# Vorprüfung
+# Review
 
 Diese Station prüft einen Diff, bevor ein Pull Request entsteht. Sie ist
 adversarisch: Sie sucht Fehler, nicht Bestätigung.
@@ -30,7 +30,7 @@ Lies diese Quellen, bevor du urteilst:
 1. Lies die Spec. Notiere die Regeln und Invarianten, die der Diff berührt.
 2. Lies den Diff. Prüfe jede geänderte Stelle gegen die Spec.
 3. Prüfe die vier Maßstäbe.
-4. Suche nach Fehlern, die `python3 tools/check.py` nicht findet: Stapelkontext,
+4. Suche nach Fehlern, die `python3 tools/check.py` nicht findet: Stacking Context,
    Zeigerereignisse, Vorlesehilfe, deutsche Texte.
 5. Melde die Funde. Repariere nichts.
 

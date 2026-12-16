@@ -19,8 +19,8 @@ Große Entscheidungen gehören als ADR in `docs/adrs/`.
    git switch -c feat/meine-änderung
    ```
 2. Änderung committen (siehe Commit-Nachrichten unten).
-3. Vorprüfung: Der Ablauf und die Maßstäbe stehen in `AGENTS.md`. Die Station
-   startet mit `.vibe/skills/vorpruefung/SKILL.md`.
+3. Review: Der Ablauf und die Maßstäbe stehen in `AGENTS.md`. Die Station
+   startet mit `.vibe/skills/review/SKILL.md`.
 4. Prüfung laufen lassen: `python3 tools/check.py`.
 5. Branch push und Pull Request nur auf Wunsch der Nutzerin bzw. des Nutzers:
    ```bash
@@ -62,5 +62,5 @@ Die Vorlage `.github/pull_request_template.md` füllt die Abschnitte vor:
 - [ ] Spec und ADRs passen noch zum Verhalten
 - [ ] `README.md` stimmt noch mit der Einrichtung überein
 - [ ] keine Secrets, keine Debug-Ausgaben, keine fremden Änderungen im Diff
-- [ ] Vorprüfung gelaufen, jeder Fund behoben oder begründet
+- [ ] Review gelaufen, jeder Fund behoben oder begründet
 - [ ] PR-Beschreibung nennt Was, Warum und Wie geprüft
