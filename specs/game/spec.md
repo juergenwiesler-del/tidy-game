@@ -65,7 +65,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Jede Sorte kommt in einem Level genau `capacity`-mal vor. | `tools/levels.mjs` |
 | Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
-| Die Zahl der wandernden Items steigt von Level zu Level. | `tools/levels.mjs` |
+| Die Schwierigkeit steigt von Level zu Level. Sie ist die Zahl der Züge in der Lösung; bei Gleichstand zählt die Zahl der wandernden Items. | `tools/levels.mjs` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
 | Die Seite lädt und zeichnet das erste Level. | `tests/app.test.js` |
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |

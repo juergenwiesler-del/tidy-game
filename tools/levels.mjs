@@ -5,10 +5,11 @@
 //    Fach ist am Start schon fertig.
 // 2. Das Level ist lösbar. Das Werkzeug baut eine Zugfolge und spielt sie mit
 //    den echten Regeln nach. Der letzte Zustand muss gewonnen sein.
-// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Items, die das
-//    Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf, also gibt es eine
-//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Items müssen
-//    wandern.
+// 3. Die Schwierigkeit steigt. Sie ist die Zahl der Züge in der Lösung. Bei
+//    Gleichstand zählt die Zahl der wandernden Items: die kleinste Zahl an
+//    Items, die das Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf,
+//    also gibt es eine günstigste Zuordnung von Sorten zu Fächern. Alle
+//    anderen Items müssen wandern.
 
 import { TYPES } from '../src/types.js';
 import { LEVELS } from '../src/levels.js';
@@ -168,22 +169,25 @@ if (problems.length === 0) {
   });
 }
 
-let last = 0;
+let lastMoves = 0;
+let lastCost = 0;
 for (const { index, level, cost, moves } of results) {
   const types = new Set(level.bins.flat()).size;
-  if (cost <= last) {
+  if (moves < lastMoves || (moves === lastMoves && cost <= lastCost)) {
     problems.push(
-      `Level ${index + 1}: ${cost} Items müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
+      `Level ${index + 1}: ${moves} Züge, ${cost} Items wandern. ` +
+        `Level ${index} verlangt ${lastMoves} Züge, ${lastCost} Items. Das ist nicht schwerer.`,
     );
     break;
   }
-  last = cost;
+  lastMoves = moves;
+  lastCost = cost;
 
   console.log(
     `OK  Level ${index + 1}  ${level.name.padEnd(16)}` +
       `${pad(types, 2)} Sorten  ${pad(level.capacity, 2)} Plätze  ` +
       `${pad(level.bins.length, 2)} Fächer  ` +
-      `${pad(cost, 2)} wandern  ${pad(moves, 2)} Züge`,
+      `${pad(moves, 2)} Züge  ${pad(cost, 2)} wandern`,
   );
 }
 
