@@ -89,8 +89,8 @@ Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
 
 Das Regal ist ein Stapelkontext. Ein Stapelkontext bestimmt, welche Elemente
 vor anderen erscheinen. Trage keinen `z-index` an `.bin` oder `.bin-items` ein.
-Ein `z-index` am Vorfahr begrenzt die Sache auf diesen Stapel. Dann deckt der
-Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
+Ein `z-index` am Vorfahr begrenzt das Item auf diesen Stapel. Dann deckt der
+Rahmen das gezogene Item zu. Die Zahlen stehen in `styles.css`.
 
 ## Umgebung
 
@@ -98,8 +98,8 @@ Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
   freigeben. Beispiel:
   `google-chrome --headless --screenshot=bild.png --window-size=660,430 file:///pfad/seite.html`
 - Eine Probeseite mit dem CSS und einem Bild mit der Klasse `piece dragging`
-  zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt die
-  Sache dorthin, wo der Zeiger sie hält.
+  zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt das
+  Item dorthin, wo der Zeiger es hält.
 - Ein direkter Node-Aufruf scheitert in der Sandbox an `GLIBCXX ... not found`,
   weil `LD_LIBRARY_PATH` auf eine fremde `libstdc++` zeigt. Nutze deshalb
   `python3 tools/check.py`. Der Befehl startet Node ohne diese Variablen.

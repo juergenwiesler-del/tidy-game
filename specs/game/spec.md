@@ -5,7 +5,7 @@ Diese Spec beschreibt den Soll-Zustand des Spiels. Der Code erfüllt sie. Eine
 
 ## Zweck
 
-Tidy Game ist ein Sortier-Spiel im Browser. Die Spielerin zieht Sachen in
+Tidy Game ist ein Sortier-Spiel im Browser. Die Spielerin zieht Items in
 Fächer. Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. Sind
 alle Fächer fertig, ist das Level gewonnen.
 
@@ -16,11 +16,11 @@ veröffentlicht die Seite über GitHub Pages.
 
 | Begriff | Bedeutung |
 | --- | --- |
-| **Sache** | Ein Element im Regal. Eine Sache hat eine Nummer (`id`) und eine Sorte (`type`). |
-| **Sorte** | Die Art einer Sache, zum Beispiel `milch`. Die Sorten stehen in `src/items.js`. |
+| **Item** | Ein Element im Regal. Ein Item hat eine Nummer (`id`) und eine Sorte (`type`). |
+| **Sorte** | Die Art eines Items, zum Beispiel `milch`. Die Sorten stehen in `src/items.js`. |
 | **Fach** | Ein Platz im Regal. Ein Level hat sechs Fächer. |
 | **Level** | Ein Startzustand aus Fächern und Sorten, mit eigenem Namen. |
-| **Zug** | Eine Sache aus einem Fach nehmen und rechts an ein anderes Fach legen. |
+| **Zug** | Ein Item aus einem Fach nehmen und rechts an ein anderes Fach legen. |
 | **fertig** | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. |
 | **gewonnen** | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. |
 
@@ -36,9 +36,9 @@ Ein Level steht in `src/levels.js`:
 - `capacity` ist die Zahl der Plätze je Fach. Erlaubt sind 3 und 4.
 - `bins` ist ein Array je Fach, von links nach rechts. Die letzte Sorte liegt rechts.
 
-Der Spielzustand ist ein Array von Fächern. Eine Sache im Zustand hat die Form
-`{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält die Sache
-ihr Bildelement, und die Bewegung bleibt weich.
+Der Spielzustand ist ein Array von Fächern. Ein Item im Zustand hat die Form
+`{ id, type }`. Die Nummer bleibt über alle Züge gleich. So behält das Item
+sein Bildelement, und die Bewegung bleibt weich.
 
 ## Regeln
 
@@ -46,11 +46,11 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 
 | Nr. | Regel | Funktion |
 | --- | --- | --- |
-| R1 | Jede Sache ist greifbar, solange ihr Fach nicht fertig ist. | `isGrabbable` |
+| R1 | Jedes Item ist greifbar, solange sein Fach nicht fertig ist. | `isGrabbable` |
 | R2 | Ein Fach nimmt jede Sorte auf, solange ein Platz frei ist. | `hasSpace` |
 | R3 | Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. | `isComplete` |
 | R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
-| R5 | Ein Zug legt die Sache rechts an das Zielfach. | `movePiece` |
+| R5 | Ein Zug legt das Item rechts an das Zielfach. | `movePiece` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
@@ -65,7 +65,7 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Jede Sorte kommt in einem Level genau `capacity`-mal vor. | `tools/levels.mjs` |
 | Kein Fach ist am Start schon fertig. | `tools/levels.mjs` |
 | Jedes Level ist lösbar. | `tools/levels.mjs` |
-| Die Zahl der wandernden Sachen steigt von Level zu Level. | `tools/levels.mjs` |
+| Die Zahl der wandernden Items steigt von Level zu Level. | `tools/levels.mjs` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
 | Jede Dateireferenz existiert. | `tools/check.py` |

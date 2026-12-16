@@ -1,6 +1,6 @@
 # Herkunft der Bilder
 
-Alle Sachen in `assets/items/` kommen aus dem Projekt **Microsoft Fluent Emoji**.
+Alle Items in `assets/items/` kommen aus dem Projekt **Microsoft Fluent Emoji**.
 Das Projekt steht unter der Lizenz MIT.
 
 - Quelltext und Lizenz: https://github.com/microsoft/fluentui-emoji

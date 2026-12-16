@@ -17,7 +17,7 @@ let binEls = [];
 /** Die Zahl der Sorten im laufenden Level. Sie ändert sich nur beim Wechsel. */
 let typeCount = 0;
 
-/** Die Bildelemente der Sachen, nach ihrer Nummer. */
+/** Die Bildelemente der Items, nach ihrer Nummer. */
 const pieceEls = new Map();
 
 /**
@@ -46,7 +46,7 @@ export function mount(level) {
 }
 
 /**
- * Holt das Bildelement einer Sache. Eine Sache behält ihr Element über alle
+ * Holt das Bildelement eines Items. Ein Item behält sein Element über alle
  * Züge, damit die Bewegung weich bleibt.
  * @param {{ id: string, type: string }} piece
  */
@@ -65,7 +65,7 @@ function pieceElement(piece) {
 }
 
 /**
- * Bringt die Sachen eines Fachs in die Reihenfolge des Zustands.
+ * Bringt die Items eines Fachs in die Reihenfolge des Zustands.
  * @param {HTMLElement} items
  * @param {{ id: string, type: string }[]} pieces
  */
@@ -78,7 +78,7 @@ function fillItems(items, pieces) {
 }
 
 /**
- * Schreibt den Zustand ins DOM: Sachen, Markierungen, Fortschritt, Meldung.
+ * Schreibt den Zustand ins DOM: Items, Markierungen, Fortschritt, Meldung.
  * @param {{ level: { capacity: number, bins: string[][] }, bins: { id: string, type: string }[][] }} state
  */
 export function paint(state) {

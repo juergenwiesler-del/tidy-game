@@ -72,10 +72,10 @@ function start(at) {
   say(`${label}.`);
 }
 
-/** Beendet das Ziehen und setzt die Sache an ihren Platz zurück. */
+/** Beendet das Ziehen und setzt das Item an seinen Platz zurück. */
 function endDrag() {
   drag.el.classList.remove('dragging');
-  // Erst der Layout-Schritt, dann die Rückfahrt: so gleitet die Sache zurück.
+  // Erst der Layout-Schritt, dann die Rückfahrt: so gleitet das Item zurück.
   void drag.el.offsetWidth;
   drag.el.style.transform = '';
   markOver(-1);
@@ -93,7 +93,7 @@ function otherBin(point, from) {
 }
 
 /**
- * Hebt das Fach unter dem Zeiger hervor, wenn es die Sache aufnimmt.
+ * Hebt das Fach unter dem Zeiger hervor, wenn es das Item aufnimmt.
  * @param {{ x: number, y: number }} point
  * @param {number} from
  */

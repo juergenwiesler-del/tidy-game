@@ -8,16 +8,16 @@ reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein
 
 ## Spielen
 
-Das Regal hat sechs Fächer. In ein Fach passen drei oder vier Sachen. Am Start
+Das Regal hat sechs Fächer. In ein Fach passen drei oder vier Items. Am Start
 liegen die Sorten gemischt im Regal. Einige Fächer sind leer.
 
-Ziehe eine Sache mit der Maus oder dem Finger in ein anderes Fach. Du kannst
-jede Sache greifen, nicht nur die oberste. Eine Ausnahme gibt es: ein fertiges
-Fach gibt nichts mehr her.
+Ziehe ein Item mit der Maus oder dem Finger in ein anderes Fach. Du kannst
+jedes Item greifen, auch das gerade abgelegte. Eine Ausnahme gibt es: ein
+fertiges Fach gibt nichts mehr her.
 
-Das Zielfach bekommt einen grünen Rand, wenn es die Sache aufnimmt. Nimmt das
-Fach die Sache nicht auf, schüttelt es sich kurz. Liegt die Sache über keinem
-Fach, gleitet sie zurück.
+Das Zielfach bekommt einen grünen Rand, wenn es das Item aufnimmt. Nimmt das
+Fach das Item nicht auf, schüttelt es sich kurz. Liegt das Item über keinem
+Fach, gleitet es zurück.
 
 Ein Fach nimmt jede Sorte auf, solange Platz frei ist. Ein Fach ist fertig, wenn
 es voll ist und nur eine Sorte enthält. Es wird grün und nimmt nichts mehr an.
@@ -42,7 +42,7 @@ Es gibt keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
 Die Schwierigkeit steigt von Level zu Level. `tools/levels.mjs` baut für jedes
 Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist das
 Level lösbar. Das Werkzeug prüft auch, ob jede Sorte genau einmal in ein Fach
-passt, und ob die Zahl der wandernden Sachen steigt.
+passt, und ob die Zahl der wandernden Items steigt.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
 Fächern, von links nach rechts. Die letzte Sorte liegt rechts.

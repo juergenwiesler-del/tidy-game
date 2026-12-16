@@ -1,8 +1,8 @@
 // Die Regeln des Spiels: reine Funktionen, kein DOM, kein Zustand im Modul.
-// Ein Zug nimmt eine Sache aus einem Fach und legt sie rechts an ein anderes.
+// Ein Zug nimmt ein Item aus einem Fach und legt es rechts an ein anderes.
 
 /**
- * Eine Sache. `id` bindet die Sache an ihr Bildelement, damit ein Umlegen die
+ * Ein Item. `id` bindet das Item an sein Bildelement, damit ein Umlegen die
  * Animation nicht verliert. `type` ist der Schlüssel aus items.js.
  * @typedef {{ id: string, type: string }} Piece
  */
@@ -19,7 +19,7 @@ export function createBins(level) {
 }
 
 /**
- * Nimmt ein Fach diese Sache auf? Jedes Fach nimmt jede Sorte auf, solange
+ * Nimmt ein Fach dieses Item auf? Jedes Fach nimmt jede Sorte auf, solange
  * Platz frei ist.
  * @param {Piece[]} bin
  * @param {number} capacity
@@ -47,7 +47,7 @@ export function isWon(bins, capacity) {
 }
 
 /**
- * Ein fertiges Fach gibt nichts mehr her. Jedes andere Fach gibt jede Sache her.
+ * Ein fertiges Fach gibt nichts mehr her. Jedes andere Fach gibt jedes Item her.
  * @param {Piece[]} bin
  * @param {number} capacity
  */
@@ -56,7 +56,7 @@ export function isGrabbable(bin, capacity) {
 }
 
 /**
- * Legt eine Sache um und gibt einen neuen Zustand zurück. Der alte Zustand
+ * Legt ein Item um und gibt einen neuen Zustand zurück. Der alte Zustand
  * bleibt unberührt.
  * @param {Piece[][]} bins
  * @param {number} from

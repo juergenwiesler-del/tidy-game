@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import { createBins, hasSpace, isComplete, isGrabbable, isWon, movePiece } from '../src/rules.js';
 
-/** Baut eine Sache. */
+/** Baut ein Item. */
 const piece = (id, type) => ({ id, type });
 
 test('createBins behält die Sorten und vergibt feste Nummern', () => {
@@ -54,7 +54,7 @@ test('isWon zählt leere und fertige Fächer als gut', () => {
   assert.equal(isWon([[], []], 3), true);
 });
 
-test('movePiece hängt die Sache rechts an', () => {
+test('movePiece hängt das Item rechts an', () => {
   const bins = [[piece('p0', 'milch'), piece('p1', 'schoko')], [piece('p2', 'apfel')]];
   const next = movePiece(bins, 0, 0, 1);
 
