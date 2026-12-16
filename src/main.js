@@ -2,9 +2,9 @@
 // die Regeln stehen in rules.js, das Zeichnen in view.js.
 // Bedienung: Ziehen mit Maus oder Finger. Es gibt keine Tastaturbedienung.
 
-import { ITEMS } from './items.js';
+import { TYPES } from './types.js';
 import { LEVELS } from './levels.js';
-import { createBins, hasSpace, isComplete, isGrabbable, isWon, movePiece } from './rules.js';
+import { createBins, hasSpace, isComplete, isGrabbable, isWon, moveItem } from './rules.js';
 import { mount, paint, markOver, shake, binAt } from './view.js';
 
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
@@ -21,7 +21,7 @@ const nameEl = document.querySelector('#level-name');
 /** Das laufende Level. Seine Nummer ist sein Platz in LEVELS. */
 let current = LEVELS[0];
 
-/** Der Spielzustand: ein Array je Fach, von unten nach oben. */
+/** Der Spielzustand: ein Array je Fach, von links nach rechts. */
 let bins = [];
 
 /** Das laufende Ziehen mit Zeiger, oder null. */
@@ -72,10 +72,10 @@ function start(at) {
   say(`${label}.`);
 }
 
-/** Beendet das Ziehen und setzt die Sache an ihren Platz zurück. */
+/** Beendet das Ziehen und setzt das Item an seinen Platz zurück. */
 function endDrag() {
   drag.el.classList.remove('dragging');
-  // Erst der Layout-Schritt, dann die Rückfahrt: so gleitet die Sache zurück.
+  // Erst der Layout-Schritt, dann die Rückfahrt: so gleitet das Item zurück.
   void drag.el.offsetWidth;
   drag.el.style.transform = '';
   markOver(-1);
@@ -93,7 +93,7 @@ function otherBin(point, from) {
 }
 
 /**
- * Hebt das Fach unter dem Zeiger hervor, wenn es die Sache aufnimmt.
+ * Hebt das Fach unter dem Zeiger hervor, wenn es das Item aufnimmt.
  * @param {{ x: number, y: number }} point
  * @param {number} from
  */
@@ -106,7 +106,7 @@ shelfEl.addEventListener('pointerdown', (event) => {
   if (drag) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-  const el = event.target.closest('.piece');
+  const el = event.target.closest('.item');
   if (!el) return;
 
   const bin = el.closest('.bin');
@@ -116,15 +116,15 @@ shelfEl.addEventListener('pointerdown', (event) => {
   // Ein fertiges Fach gibt nichts her.
   if (!isGrabbable(bins[from], current.capacity)) return;
 
-  const pieceIndex = bins[from].findIndex((piece) => piece.id === el.dataset.id);
-  if (pieceIndex < 0) return;
+  const itemIndex = bins[from].findIndex((item) => item.id === el.dataset.id);
+  if (itemIndex < 0) return;
 
   drag = {
     id: event.pointerId,
     el,
     from,
-    pieceIndex,
-    type: bins[from][pieceIndex].type,
+    itemIndex,
+    type: bins[from][itemIndex].type,
     x: event.clientX,
     y: event.clientY,
     moved: false,
@@ -156,7 +156,7 @@ document.addEventListener('pointermove', (event) => {
 document.addEventListener('pointerup', (event) => {
   if (!drag || event.pointerId !== drag.id) return;
 
-  const { from, pieceIndex, type, moved } = drag;
+  const { from, itemIndex, type, moved } = drag;
   const target = moved ? otherBin({ x: event.clientX, y: event.clientY }, from) : -1;
   endDrag();
 
@@ -168,9 +168,9 @@ document.addEventListener('pointerup', (event) => {
     return;
   }
 
-  bins = movePiece(bins, from, pieceIndex, target);
+  bins = moveItem(bins, from, itemIndex, target);
   draw();
-  announce(`${ITEMS[type].name} liegt in Fach ${target + 1}.`, target);
+  announce(`${TYPES[type].name} liegt in Fach ${target + 1}.`, target);
 });
 
 document.addEventListener('pointercancel', () => {

@@ -25,9 +25,11 @@ Für deutsche Texte gelten die Regeln sinngemäß.
 
 Wenn die Nutzerin einen Pull Request will:
 
-1. Starte eine Vorprüfung mit einem zweiten Sub-Agenten. Ein Sub-Agent ist ein
-   eigener Agent mit eigenem Kontext. Er liest den Diff gegen `main` und die
-   betroffenen Dateien. Er prüft drei Maßstäbe:
+1. Starte die Vorprüfung als Station. Der Ablauf steht in
+   `.vibe/skills/vorpruefung/SKILL.md`. Ein zweiter Sub-Agent liest den Diff
+   gegen `main` und die betroffenen Dateien. Ein Sub-Agent ist ein eigener
+   Agent mit eigenem Kontext. Er prüft vier Maßstäbe:
+   - **Spec**: Der Code hält `specs/game/spec.md` ein.
    - **KISS**: Die Lösung ist so einfach wie möglich.
    - **DRY**: Es gibt keine doppelten Stellen.
    - **YAGNI**: Es gibt keinen Code für spätere Fälle.
@@ -60,6 +62,18 @@ Wenn die Nutzerin einen Pull Request will:
 - Nutze kein `git reset --hard` und kein `git clean -fd`, wenn Arbeit
   ungespeichert ist.
 
+## Wenn ein Lauf scheitert
+
+Ein Fehlschlag zeigt oft einen Fehler im Vertrag, nicht nur im Code. Suche die
+Ursache in dieser Reihenfolge:
+
+1. **Regel fehlt** → ergänze `AGENTS.md`.
+2. **Wissen fehlt** → ergänze `specs/game/spec.md` oder ein ADR in `docs/adrs/`.
+3. **Werkzeug fehlt** → ergänze `tools/check.py` oder `tests/`.
+4. **Nur der Code war falsch** → ändere den Vertrag nicht.
+
+Nimm die Änderung in denselben Branch auf. Nenne den Fund im Pull Request.
+
 ## Bilder
 
 Nutze für neue Bilder die 3D-Bilder aus Microsoft Fluent Emoji (Lizenz MIT):
@@ -75,29 +89,30 @@ Schreibe Leerzeichen im Namen als `%20`. Trage jede neue Datei in
 
 Das Regal ist ein Stapelkontext. Ein Stapelkontext bestimmt, welche Elemente
 vor anderen erscheinen. Trage keinen `z-index` an `.bin` oder `.bin-items` ein.
-Ein `z-index` am Vorfahr begrenzt die Sache auf diesen Stapel. Dann deckt der
-Rahmen die gezogene Sache zu. Die Zahlen stehen in `styles.css`.
+Ein `z-index` am Vorfahr begrenzt das Item auf diesen Stapel. Dann deckt der
+Rahmen das gezogene Item zu. Die Zahlen stehen in `styles.css`.
 
 ## Umgebung
 
 - Die Sandbox startet `google-chrome` headless. Die Nutzerin muss den Start
   freigeben. Beispiel:
   `google-chrome --headless --screenshot=bild.png --window-size=660,430 file:///pfad/seite.html`
-- Eine Probeseite mit dem CSS und einem Bild mit der Klasse `piece dragging`
-  zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt die
-  Sache dorthin, wo der Zeiger sie hält.
-- Scheitert `python3 tools/check.py` an `node` mit `GLIBCXX ... not found`,
-  setze `LD_LIBRARY_PATH` für diesen Aufruf zurück:
-  `env -u LD_LIBRARY_PATH python3 tools/check.py`.
+- Eine Probeseite mit dem CSS und einem Bild mit der Klasse `item dragging`
+  zeigt den Zustand beim Ziehen. Ein `transform` im `style` verschiebt das
+  Item dorthin, wo der Zeiger es hält.
+- Ein direkter Node-Aufruf scheitert in der Sandbox an `GLIBCXX ... not found`,
+  weil `LD_LIBRARY_PATH` auf eine fremde `libstdc++` zeigt. Nutze deshalb
+  `python3 tools/check.py`. Der Befehl startet Node ohne diese Variablen.
 
 ## Arbeitsweise
 
 - Suche zuerst im Repository, in der Aufgabe und über die Werkzeuge.
+- Lies `specs/game/spec.md`, bevor du das Verhalten änderst.
 - Frage nach, wenn eine Angabe fehlt und das Ergebnis davon abhängt. Nenne die
   Optionen und deine Empfehlung.
 - Übernimm die vorhandene Struktur und die Konventionen.
 - Ziehe die `README.md` nach, wenn du die Einrichtung änderst.
 - Sage es offen, wenn eine Anweisung nicht ausführbar ist.
-- `python3 tools/check.py` prüft die Dateien, nicht die Spiel-Logik. Wie die
-  Logik geprüft wird, ist offen. Schreibe „geprüft“ nur nach einer Prüfung, die
-  du ausgeführt hast.
+- Die Prüfung deckt Dateien, Level und Regeln ab. Das Zusammenspiel im Browser
+  deckt sie nicht ab. Eine Sichtprüfung bleibt nötig. Schreibe „geprüft“ nur
+  nach einer Prüfung, die du ausgeführt hast.

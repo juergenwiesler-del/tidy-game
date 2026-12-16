@@ -8,16 +8,16 @@ reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein
 
 ## Spielen
 
-Das Regal hat sechs Fächer. In ein Fach passen drei oder vier Sachen. Am Start
+Das Regal hat sechs Fächer. In ein Fach passen drei oder vier Items. Am Start
 liegen die Sorten gemischt im Regal. Einige Fächer sind leer.
 
-Ziehe eine Sache mit der Maus oder dem Finger in ein anderes Fach. Du kannst
-jede Sache greifen, nicht nur die oberste. Eine Ausnahme gibt es: ein fertiges
-Fach gibt nichts mehr her.
+Ziehe ein Item mit der Maus oder dem Finger in ein anderes Fach. Du kannst
+jedes Item greifen, auch das gerade abgelegte. Eine Ausnahme gibt es: ein
+fertiges Fach gibt nichts mehr her.
 
-Das Zielfach bekommt einen grünen Rand, wenn es die Sache aufnimmt. Nimmt das
-Fach die Sache nicht auf, schüttelt es sich kurz. Liegt die Sache über keinem
-Fach, gleitet sie zurück.
+Das Zielfach bekommt einen grünen Rand, wenn es das Item aufnimmt. Nimmt das
+Fach das Item nicht auf, schüttelt es sich kurz. Liegt das Item über keinem
+Fach, gleitet es zurück.
 
 Ein Fach nimmt jede Sorte auf, solange Platz frei ist. Ein Fach ist fertig, wenn
 es voll ist und nur eine Sorte enthält. Es wird grün und nimmt nichts mehr an.
@@ -42,10 +42,10 @@ Es gibt keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
 Die Schwierigkeit steigt von Level zu Level. `tools/levels.mjs` baut für jedes
 Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist das
 Level lösbar. Das Werkzeug prüft auch, ob jede Sorte genau einmal in ein Fach
-passt, und ob die Zahl der wandernden Sachen steigt.
+passt, und ob die Zahl der wandernden Items steigt.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
-Fächern, von unten nach oben. Die letzte Sorte liegt oben.
+Fächern, von links nach rechts. Die letzte Sorte liegt rechts.
 
 ## Lokal starten
 
@@ -65,33 +65,47 @@ die IP des Rechners, zum Beispiel `http://192.168.1.20:8000`.
 python3 tools/check.py
 ```
 
-Der Befehl prüft zwei Bereiche:
+Der Befehl prüft drei Bereiche:
 
-- **Ohne Node:** `index.html` ist wohlgeformt. Alle IDs aus den Skripten
+- **Dateien:** `index.html` ist wohlgeformt. Alle IDs aus den Skripten
   existieren im HTML. Jede Klasse aus HTML und Skript hat eine CSS-Regel, und
   keine CSS-Regel ist übrig. Jede lokale Bild- und Dateireferenz existiert. Das
   Modul-Script ist eingebunden, und es gibt keine Debug-Reste.
-- **Mit Node:** alle Level sind lösbar, und die Schwierigkeit steigt
+- **Level:** alle Level sind lösbar, und die Schwierigkeit steigt
   (`node tools/levels.mjs`).
+- **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js` und
+  das Laden der Seite.
 
-Ohne Node auf dem Rechner läuft nur der erste Teil. Das Skript sagt das offen.
-Exit-Code 0 heißt: alles gut.
+Exit-Code 0 heißt: alles gut. Fehlt Node auf dem Rechner, endet der Befehl mit
+einem Fehler. Er meldet dann nicht, dass alles gut ist.
+
+Die Prüfung startet Node ohne `LD_LIBRARY_PATH`. Eine fremde `libstdc++` bricht
+den Lauf sonst.
+
+Bei jedem Pull Request läuft derselbe Befehl in GitHub Actions. Der Workflow
+prüft auch sich selbst: Zwei eingebaute Fehler müssen auffallen.
 
 ## Aufbau
 
 ```text
 index.html                  Seite und leerer Rahmen für das Regal
 styles.css                  Gestaltung, responsiv, heller Holz-Look
-src/items.js                die Sorten und ihre Bilder
+src/types.js                die Sorten und ihre Bilder
 src/levels.js               die fünf Level als Daten
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/view.js                 zeichnet den Zustand ins DOM
 src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
+tests/rules.test.js         Tests der Regeln (node --test)
+tests/app.test.js           Rauchtest: die Seite lädt und zeichnet Level 1
+specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
+docs/adrs/                  Architekturentscheidungen mit Begründung
 tools/levels.mjs            Solver und Level-Prüfung (braucht Node)
-tools/check.py              statische Prüfung, siehe oben
-tools/add-item.py           holt ein Bild aus dem Emoji-Projekt
-assets/items/               Bilder der Sorten (256 × 256, transparent)
+tools/check.py              die Prüfung, siehe oben
+tools/add-type.py           holt ein Bild aus dem Emoji-Projekt
+assets/types/               Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
+.vibe/skills/vorpruefung/   Station für die Vorprüfung vor dem Pull Request
+.github/workflows/check.yml Prüfung bei jedem Pull Request
 package.json                sagt Node, dass src/ aus ES-Modulen besteht
 ```
 
@@ -100,10 +114,10 @@ package.json                sagt Node, dass src/ aus ES-Modulen besteht
 Das Skript holt das 3D-Bild aus dem Projekt Microsoft Fluent Emoji:
 
 ```bash
-python3 tools/add-item.py brot "Bread"
+python3 tools/add-type.py brot "Bread"
 ```
 
-Dann zwei Zeilen eintragen: die Sorte in `src/items.js` und die Herkunft in
+Dann zwei Zeilen eintragen: die Sorte in `src/types.js` und die Herkunft in
 `assets/CREDITS.md`. Das Skript nennt beide Zeilen. Danach ist die Sorte in
 jedem Level benutzbar.
 
@@ -118,6 +132,25 @@ die neue Fassung online:
 Weil die Projektseite unter einem Unterpfad liegt, bleiben alle Pfade in den
 Dateien **relativ** (`styles.css`, `src/main.js`). Absolute Pfade wie
 `/styles.css` würden dort ins Leere zeigen.
+
+## Wie eine Änderung entsteht
+
+Die Seite hat eine Kette und vier Tore:
+
+```text
+Auftrag  →  Branch  →  Spec lesen  →  Code und Test  →  Prüfung
+         →  Vorprüfung  →  Pull Request  →  Merge  →  Pages
+```
+
+- **Auftrag:** Ein Issue nach der Vorlage `.github/ISSUE_TEMPLATE/pbi.md` nennt
+  Direktive, Kontext, Abnahme und Nicht-Ziel.
+- **Spec:** `specs/game/spec.md` beschreibt den Soll-Zustand. Eine Änderung am
+  Verhalten beginnt dort.
+- **Prüfung:** `python3 tools/check.py` und die CI prüfen. Ohne grünen Lauf gibt
+  es keinen Merge.
+- **Vorprüfung:** Ein zweiter Agent liest den Diff gegen Spec, KISS, DRY und
+  YAGNI. Der Ablauf steht in `.vibe/skills/vorpruefung/SKILL.md`.
+- **Merge:** Entscheidet die Nutzerin. Pages veröffentlicht danach automatisch.
 
 ## Mitarbeit
 

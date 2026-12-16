@@ -10,6 +10,7 @@ ohne Browser prüfen lässt:
 - jede lokale Bild- und Dateireferenz existiert
 - das Modul-Script ist eingebunden, keine Debug-Reste im Code
 - die Level sind lösbar und werden schwerer (`node tools/levels.mjs`)
+- die Regeln halten und die Seite lädt (`node --test tests/*.test.js`)
 
 Aufruf: python3 tools/check.py
 Exit-Code 0 = alles gut, 1 = Fehler.
@@ -18,6 +19,7 @@ Exit-Code 0 = alles gut, 1 = Fehler.
 from __future__ import annotations
 
 import html.parser
+import os
 import re
 import shutil
 import subprocess
@@ -29,6 +31,12 @@ HTML = ROOT / "index.html"
 CSS = ROOT / "styles.css"
 SRC = ROOT / "src"
 LEVEL_TEST = ROOT / "tools" / "levels.mjs"
+# Die Prüfung nennt ihre Testdateien. Ein Glob würde eine gelöschte Datei
+# stillschweigend überspringen.
+TEST_FILES = (
+    ROOT / "tests" / "rules.test.js",
+    ROOT / "tests" / "app.test.js",
+)
 
 VOID = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -137,24 +145,61 @@ def check_misc(html_src: str, css_src: str, js: dict[str, str]) -> None:
                 errors.append(f"{name}: Debug-Rest '{marker}'")
 
 
-def check_levels() -> None:
-    """Ruft die Level-Prüfung in Node auf, wenn Node vorhanden ist."""
+def node_env() -> dict[str, str]:
+    """Umgebung für Node ohne LD_*-Variablen.
+
+    Eine fremde `libstdc++` in `LD_LIBRARY_PATH` bricht das System-Node. Dann
+    meldet die Prüfung einen Fehler, der nicht im Code liegt.
+    """
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name not in ("LD_LIBRARY_PATH", "LD_PRELOAD")
+    }
+
+
+def run_node(node: str, args: list[str]) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [node, *args], capture_output=True, text=True, check=False, env=node_env()
+    )
+
+
+def check_with_node() -> None:
+    """Prüft die Spiel-Logik in Node: Level und Regeln."""
     node = shutil.which("node")
     if node is None:
-        print("HINWEIS  node fehlt: Level-Prüfung übersprungen. Ohne Node bleibt die Sortier-Logik ungeprüft.")
+        errors.append(
+            "node fehlt: Level und Regeln bleiben ungeprüft. Installiere Node, "
+            "sonst ist die Prüfung nicht vollständig."
+        )
         return
 
-    result = subprocess.run([node, str(LEVEL_TEST)], capture_output=True, text=True, check=False)
-    print(result.stdout.rstrip())
-    if result.returncode != 0:
-        errors.append("Level-Prüfung fehlgeschlagen, siehe Ausgabe oben")
-    if result.stderr.strip():
-        errors.append(f"Level-Prüfung meldet: {result.stderr.strip()}")
+    # Die Level-Prüfung hat eine lesbare Zusammenfassung. Die TAP-Ausgabe der
+    # Tests erscheint nur bei einem Fehler.
+    test_files = [str(path) for path in TEST_FILES]
+    runs = (
+        ("Level-Prüfung", [str(LEVEL_TEST)], True),
+        ("Node-Tests", ["--test", *test_files], False),
+    )
+    for label, args, show_output in runs:
+        result = run_node(node, args)
+        if show_output or result.returncode != 0:
+            print(result.stdout.rstrip())
+        if result.returncode != 0:
+            errors.append(f"{label} fehlgeschlagen, siehe Ausgabe oben")
+        else:
+            print(f"OK  {label}")
+        if result.stderr.strip():
+            errors.append(f"{label} meldet: {result.stderr.strip()}")
 
 
 def main() -> int:
     js_files = sorted(SRC.glob("*.js"))
-    missing = [str(p.relative_to(ROOT)) for p in (HTML, CSS, LEVEL_TEST) if not p.exists()]
+    missing = [
+        str(p.relative_to(ROOT))
+        for p in (HTML, CSS, LEVEL_TEST, *TEST_FILES)
+        if not p.exists()
+    ]
     if not js_files:
         missing.append("src/*.js")
     if missing:
@@ -170,7 +215,7 @@ def main() -> int:
     check_css(html_src, css_src, js)
     check_assets(html_src, js)
     check_misc(html_src, css_src, js)
-    check_levels()
+    check_with_node()
 
     if errors:
         for err in errors:

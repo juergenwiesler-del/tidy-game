@@ -1,0 +1,57 @@
+name: Prüfung
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefung:
+    name: Prüfung
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v5
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Prüfung ausführen
+        run: python3 tools/check.py
+
+      # Dieser Schritt prüft die Prüfung. Er kopiert den Baum, setzt je einen
+      # Fehler und erwartet, dass check.py ihn mit Exit-Code 1 meldet. Ein
+      # Absturz endet ebenfalls mit 1, deshalb prüft der Schritt den Text.
+      # Beide Fehler hängen an keiner genauen Zeile im Quelltext.
+      - name: Fehlerfall prüfen
+        run: |
+          set -eu
+          work="$(mktemp -d)"
+
+          # Fall 1: eine Klasse, die keine CSS-Regel hat
+          cp -a . "$work/ohne-regel"
+          printf '<p class="rot">x</p>\n' >> "$work/ohne-regel/index.html"
+          output="$(cd "$work/ohne-regel" && python3 tools/check.py 2>&1)" && code=0 || code=$?
+          if [ "$code" -ne 1 ] || ! printf '%s\n' "$output" | grep -q 'keine Regel für .rot'; then
+            echo "FEHLER: Die Prüfung findet die Klasse ohne Regel nicht."
+            printf '%s\n' "$output"
+            exit 1
+          fi
+
+          # Fall 2: ein Regel-Test, der scheitert
+          cp -a . "$work/ohne-regel-test"
+          printf "test('kaputt', () => { throw new Error('kaputt'); });\n" \
+            >> "$work/ohne-regel-test/tests/rules.test.js"
+          output="$(cd "$work/ohne-regel-test" && python3 tools/check.py 2>&1)" && code=0 || code=$?
+          if [ "$code" -ne 1 ] || ! printf '%s\n' "$output" | grep -q 'Node-Tests fehlgeschlagen'; then
+            echo "FEHLER: Die Prüfung bemerkt den gescheiterten Regel-Test nicht."
+            printf '%s\n' "$output"
+            exit 1
+          fi
+
+          echo "OK  Die Prüfung meldet beide Fehler."

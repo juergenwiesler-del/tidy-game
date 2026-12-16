@@ -5,21 +5,21 @@
 //    Fach ist am Start schon fertig.
 // 2. Das Level ist lösbar. Das Werkzeug baut eine Zugfolge und spielt sie mit
 //    den echten Regeln nach. Der letzte Zustand muss gewonnen sein.
-// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Sachen, die das
+// 3. Die Schwierigkeit steigt. Sie ist die kleinste Zahl an Items, die das
 //    Fach wechseln müssen. Jedes Fach nimmt eine Sorte auf, also gibt es eine
-//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Sachen müssen
+//    günstigste Zuordnung von Sorten zu Fächern. Alle anderen Items müssen
 //    wandern.
 
-import { ITEMS } from '../src/items.js';
+import { TYPES } from '../src/types.js';
 import { LEVELS } from '../src/levels.js';
-import { createBins, hasSpace, isComplete, isWon, movePiece } from '../src/rules.js';
+import { createBins, hasSpace, isComplete, isWon, moveItem } from '../src/rules.js';
 
 /** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
 const MOVE_LIMIT = 1000;
 
 /**
  * Sucht die günstigste Zuordnung Sorte → Fach. Jede Sorte bekommt genau ein
- * Fach. Die Kosten sind die Zahl der Sachen, die dafür wandern müssen.
+ * Fach. Die Kosten sind die Zahl der Items, die dafür wandern müssen.
  * @param {{ capacity: number, bins: string[][] }} level
  * @returns {{ cost: number, home: Map<string, number> }}
  */
@@ -55,8 +55,8 @@ function bestHome(level) {
 }
 
 /**
- * Baut eine Zugfolge bis zum Sieg und gibt sie zurück. Zuerst wandert jede
- * Sache, die im falschen Fach liegt, direkt nach Hause. Stecken alle zu Hause
+ * Baut eine Zugfolge bis zum Sieg und gibt sie zurück. Zuerst wandert jedes
+ * Item, das im falschen Fach liegt, direkt nach Hause. Stecken alle zu Hause
  * fest, dann bricht ein Zwischenzug den Kreislauf auf.
  * @param {{ capacity: number, bins: string[][] }} level
  * @param {Map<string, number>} home
@@ -77,7 +77,7 @@ function buildSolution(level, home) {
       for (let at = 0; at < source.length; at += 1) {
         const to = home.get(source[at].type);
         if (to === from || !hasSpace(bins[to], capacity)) continue;
-        bins = movePiece(bins, from, at, to);
+        bins = moveItem(bins, from, at, to);
         moves.push({ from, at, to });
         moved = true;
         break;
@@ -85,16 +85,16 @@ function buildSolution(level, home) {
     }
     if (moved) continue;
 
-    // Kein Weg nach Hause frei: eine fremde Sache weicht ins nächste Fach aus.
+    // Kein Weg nach Hause frei: ein fremdes Item weicht ins nächste Fach aus.
     let broken = false;
     for (let from = 0; from < bins.length && !broken; from += 1) {
       const source = bins[from];
       if (isComplete(source, capacity) || source.length === 0) continue;
-      const at = source.findIndex((piece) => home.get(piece.type) !== from);
+      const at = source.findIndex((item) => home.get(item.type) !== from);
       if (at < 0) continue;
       const to = bins.findIndex((bin, index) => index !== from && hasSpace(bin, capacity));
       if (to < 0) continue;
-      bins = movePiece(bins, from, at, to);
+      bins = moveItem(bins, from, at, to);
       moves.push({ from, at, to });
       broken = true;
     }
@@ -114,14 +114,14 @@ function checkLevel(level, index) {
   const label = `Level ${index + 1}`;
   const problems = [];
 
-  if (!Number.isInteger(level.capacity) || level.capacity < 2) {
-    problems.push(`${label}: "capacity" muss eine ganze Zahl ab 2 sein`);
+  if (![3, 4].includes(level.capacity)) {
+    problems.push(`${label}: "capacity" muss 3 oder 4 sein`);
   }
 
   const counts = new Map();
   level.bins.forEach((bin, at) => {
     if (bin.length > level.capacity) {
-      problems.push(`${label}: Fach ${at + 1} hat mehr Sachen als Plätze`);
+      problems.push(`${label}: Fach ${at + 1} hat mehr Items als Plätze`);
     }
     for (const type of bin) counts.set(type, (counts.get(type) ?? 0) + 1);
   });
@@ -134,7 +134,7 @@ function checkLevel(level, index) {
   });
 
   for (const [type, count] of counts) {
-    if (!ITEMS[type]) problems.push(`${label}: unbekannte Sorte "${type}"`);
+    if (!TYPES[type]) problems.push(`${label}: unbekannte Sorte "${type}"`);
     if (count !== level.capacity) {
       problems.push(`${label}: Sorte "${type}" kommt ${count}-mal vor, erwartet ${level.capacity}`);
     }
@@ -173,7 +173,7 @@ for (const { index, level, cost, moves } of results) {
   const types = new Set(level.bins.flat()).size;
   if (cost <= last) {
     problems.push(
-      `Level ${index + 1}: ${cost} Sachen müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
+      `Level ${index + 1}: ${cost} Items müssen wandern. Level ${index} verlangt ${last}. Das ist nicht schwerer.`,
     );
     break;
   }

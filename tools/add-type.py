@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Holt ein Bild aus dem Projekt Microsoft Fluent Emoji nach assets/items/.
+"""Holt ein Bild für eine neue Sorte aus Microsoft Fluent Emoji.
 
-Aufruf: python3 tools/add-item.py <dateiname> "<Name im Quellprojekt>"
+Das Bild landet in assets/types/. Danach die Sorte in src/types.js
+eintragen. Das Skript nennt die Zeile.
 
-Beispiel: python3 tools/add-item.py brot "Bread"
+Aufruf: python3 tools/add-type.py <dateiname> "<Name im Quellprojekt>"
 
-Danach die Sorte in src/items.js eintragen. Das Skript nennt die Zeile.
+Beispiel: python3 tools/add-type.py brot "Bread"
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = "microsoft/fluentui-emoji"
-TARGET = Path(__file__).resolve().parent.parent / "assets" / "items"
+TARGET = Path(__file__).resolve().parent.parent / "assets" / "types"
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -63,8 +64,8 @@ def main() -> int:
     target.write_bytes(data)
 
     print(f"OK  {target.relative_to(TARGET.parent.parent)} ({width} × {height})")
-    print("\nZeile für src/items.js:")
-    print(f"  {file_name}: {{ name: '<Anzeigename>', img: 'assets/items/{file_name}.png' }},")
+    print("\nZeile für src/types.js:")
+    print(f"  {file_name}: {{ name: '<Anzeigename>', img: 'assets/types/{file_name}.png' }},")
     print("\nZeile für assets/CREDITS.md:")
     print(f"  | `{file_name}.png` | {source_name} | `assets/{source_name}/3D/"
           f"{source_name.lower().replace(' ', '_')}_3d.png` |")
