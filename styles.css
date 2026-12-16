@@ -10,11 +10,11 @@
   --ink-strong: #7a4a24;
   --wall-top: #fdf7ec;
   --wall-bottom: #eee0cd;
-  --wood-light: #e9cba1;
-  --wood: #d0a06c;
-  --wood-dark: #a97a45;
-  --bin-top: #faf0e0;
-  --bin-bottom: #ecdbc0;
+  --wood-light: #e6c08c;
+  --wood: #cb9251;
+  --wood-dark: #9f6b33;
+  --bin-top: #fdf7ec;
+  --bin-bottom: #f1e4cf;
   --accent: #d97a2b;
   --text-on-good: #ffffff;
   --good: #4d9668;
@@ -158,8 +158,8 @@ body {
 .shelf {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-  padding: 0.6rem;
+  gap: 0.7rem;
+  padding: 0.7rem;
   border-radius: 12px;
   background:
     repeating-linear-gradient(90deg, rgb(120 80 40 / 7%) 0 5px, transparent 5px 13px),
