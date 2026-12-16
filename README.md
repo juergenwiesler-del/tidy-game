@@ -101,7 +101,7 @@ specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
 tools/levels.mjs            Solver und Level-Prüfung (braucht Node)
 tools/check.py              die Prüfung, siehe oben
-tools/add-item.py           holt ein Bild aus dem Emoji-Projekt
+tools/add-type.py           holt ein Bild aus dem Emoji-Projekt
 assets/types/               Bilder der Sorten (256 × 256, transparent)
 assets/CREDITS.md           Herkunft und Lizenz der Bilder
 .vibe/skills/vorpruefung/   Station für die Vorprüfung vor dem Pull Request
@@ -114,7 +114,7 @@ package.json                sagt Node, dass src/ aus ES-Modulen besteht
 Das Skript holt das 3D-Bild aus dem Projekt Microsoft Fluent Emoji:
 
 ```bash
-python3 tools/add-item.py brot "Bread"
+python3 tools/add-type.py brot "Bread"
 ```
 
 Dann zwei Zeilen eintragen: die Sorte in `src/types.js` und die Herkunft in

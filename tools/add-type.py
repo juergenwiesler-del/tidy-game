@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Holt ein Bild aus dem Projekt Microsoft Fluent Emoji nach assets/types/.
+"""Holt ein Bild für eine neue Sorte aus Microsoft Fluent Emoji.
 
-Aufruf: python3 tools/add-item.py <dateiname> "<Name im Quellprojekt>"
+Das Bild landet in assets/types/. Danach die Sorte in src/types.js
+eintragen. Das Skript nennt die Zeile.
 
-Beispiel: python3 tools/add-item.py brot "Bread"
+Aufruf: python3 tools/add-type.py <dateiname> "<Name im Quellprojekt>"
 
-Danach die Sorte in src/types.js eintragen. Das Skript nennt die Zeile.
+Beispiel: python3 tools/add-type.py brot "Bread"
 """
 
 from __future__ import annotations
