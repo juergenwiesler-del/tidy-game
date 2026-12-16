@@ -205,7 +205,6 @@ body {
 /* Ein Fach: helle Nische, unten die Regalkante */
 .bin {
   position: relative;
-  z-index: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -248,8 +247,6 @@ body {
 /* Plaetze pro Fach: die Sachen stehen von links nach rechts. Drei ist der
    Regelfall, vier gilt für Level mit größeren Fächern. */
 .bin-items {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
@@ -284,7 +281,8 @@ body {
   touch-action: auto;
 }
 
-/* Die gezogene Sache folgt dem Zeiger und liegt über allen Fächern. */
+/* Die gezogene Sache liegt mit z-index 5 über den Brettern (z-index 2). Die
+   Regel für ihre Vorfahren steht in den Projektregeln, Abschnitt Regal. */
 .piece.dragging {
   z-index: 5;
   cursor: grabbing;
