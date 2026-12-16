@@ -20,6 +20,7 @@ const nextEl = document.querySelector('#next');
 const nameEl = document.querySelector('#level-name');
 const resultsEl = document.querySelector('#results');
 const dialogEl = document.querySelector('#results-dialog');
+const resultsListEl = document.querySelector('#results-list');
 const resultsResetEl = document.querySelector('#results-reset');
 const resultsCloseEl = document.querySelector('#results-close');
 
@@ -89,6 +90,26 @@ function stopTimer() {
 /** Schreibt die Zahl der gelösten Level in die Ergebnisse-Schaltfläche. */
 function updateResultsButton() {
   resultsEl.textContent = `Ergebnisse (${results.done.length} / ${LEVELS.length})`;
+}
+
+/**
+ * Der Index des ersten nicht gelösten Levels, oder 0 wenn alle gelöst sind.
+ * Beim Öffnen startet das Spiel dort.
+ */
+function firstUnsolved() {
+  for (let index = 0; index < LEVELS.length; index += 1) {
+    if (!results.done.includes(index)) return index;
+  }
+  return 0;
+}
+
+/**
+ * Wechselt aus dem Ergebnis-Dialog zu einem Level.
+ * @param {number} index
+ */
+function jumpToLevel(index) {
+  dialogEl.close();
+  start(index);
 }
 
 /** Setzt das laufende Level auf seinen Startzustand zurück. */
@@ -259,6 +280,21 @@ resultsEl.addEventListener('click', () => {
 
 resultsCloseEl.addEventListener('click', () => dialogEl.close());
 
+// Ein Klick auf ein Level in der Liste wechselt zu diesem Level.
+resultsListEl.addEventListener('click', (event) => {
+  const li = event.target.closest('li');
+  if (li) jumpToLevel(Number(li.dataset.index));
+});
+
+// Gleicher Sprung mit der Tastatur.
+resultsListEl.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const li = event.target.closest('li');
+  if (!li) return;
+  event.preventDefault();
+  jumpToLevel(Number(li.dataset.index));
+});
+
 // Ein Klick auf den dunklen Rand schließt den Dialog.
 dialogEl.addEventListener('click', (event) => {
   if (event.target === dialogEl) dialogEl.close();
@@ -273,4 +309,4 @@ resultsResetEl.addEventListener('click', () => {
   say('Ergebnisse zurückgesetzt.');
 });
 
-start(0);
+start(firstUnsolved());

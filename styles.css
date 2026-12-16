@@ -205,6 +205,11 @@ body {
   border-radius: 6px;
   background: #f2f6fa;
   font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.result:hover {
+  border-color: var(--accent);
 }
 
 .result.solved {
@@ -426,7 +431,8 @@ body {
 .arrow:focus-visible,
 .results:focus-visible,
 .results-reset:focus-visible,
-.results-close:focus-visible {
+.results-close:focus-visible,
+.result:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }

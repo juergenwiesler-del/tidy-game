@@ -105,7 +105,7 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 | `#timer` | Laufende Zeit des Levels als `m:ss`. Es gibt kein Zeitlimit. |
 | `#results` | Öffnet den Dialog mit der Ergebnisübersicht. |
 | `#results-dialog` | Dialog mit allen Leveln, Status und bester Zeit. |
-| `#results-list` | Liste der Level im Dialog. |
+| `#results-list` | Liste der Level im Dialog. Klick oder Enter wechselt zum Level. |
 | `#results-reset` | Setzt alle gespeicherten Ergebnisse zurück. |
 | `#results-close` | Schließt den Dialog. |
 | `document.title` | `Level n – Tidy Game`. |
@@ -123,7 +123,8 @@ Die Meldungen lauten:
 - `Ergebnisse zurückgesetzt.`
 - Der Satz aus `#done` für den Sieg
 
-Das Level läuft im Kreis. Nach dem letzten Level kommt das erste.
+Das Level läuft im Kreis. Nach dem letzten Level kommt das erste. Beim Öffnen
+startet das Spiel im ersten nicht gelösten Level; sind alle gelöst, im ersten.
 
 ## Nicht-Ziele
 

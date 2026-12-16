@@ -132,9 +132,13 @@ export function paintResults(levels, results) {
     const li = document.createElement('li');
     li.classList.add('result');
     if (solved) li.classList.add('solved');
+    li.dataset.index = String(index);
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
     const time = results.times[String(index)];
     const status = solved ? `gelöst in ${formatTime(time)}` : 'nicht gelöst';
     li.textContent = `Level ${index + 1} – ${level.name}: ${status}`;
+    li.setAttribute('aria-label', `Level ${index + 1}, ${level.name}, ${status}. Auswählen zum Level wechseln.`);
     resultsListEl.append(li);
   });
 }
