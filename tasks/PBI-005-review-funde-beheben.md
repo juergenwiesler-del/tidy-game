@@ -33,4 +33,4 @@ Die Spec beschreibt die Spielregeln in `specs/game/spec.md`. Betroffen sind
 ## Ergebnis
 
 Branch `vibe/review-funde-aff476`. Geprüft mit `python3 tools/check.py` und dem
-CI-Selbsttest. Die Pull-Request-Adresse wird nach dem Push ergänzt.
+CI-Selbsttest. Der Pull Request verwendet denselben Branch.
