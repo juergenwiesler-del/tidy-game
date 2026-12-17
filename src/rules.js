@@ -81,6 +81,24 @@ export function isGrabbable(bin, capacity) {
   return bin.length > 0 && !isComplete(bin, capacity);
 }
 
+export function getMoveBlocker(bins, from, index, to, capacity, locks = new Set()) {
+  if (!Number.isInteger(to) || to < 0 || to >= bins.length) return 'invalid';
+  const item = bins[from]?.[index];
+  if (from === to || !item) return 'invalid';
+  if (!isGrabbable(bins[from], capacity) || isFrozen(item)) return 'invalid';
+  if (!hasSpace(bins[to], capacity)) return 'full';
+  if (locks.has(to) && item.fx !== 'key') return 'locked';
+  if (wouldExplode(bins[to], item)) return 'bomb';
+  return null;
+}
+
+export function openLock(locks, item, to) {
+  if (!locks.has(to) || item?.fx !== 'key') return locks;
+  const next = new Set(locks);
+  next.delete(to);
+  return next;
+}
+
 /**
  * Legt ein Item um und gibt einen neuen Zustand zurück. Der alte Zustand
  * bleibt unberührt. Jeder Zug taut gefrorene Items um einen Zähler auf.

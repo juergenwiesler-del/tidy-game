@@ -11,17 +11,12 @@
 //    auf, also gibt es eine günstigste Zuordnung von Sorten zu Fächern. Alle
 //    anderen Items müssen wandern.
 
-import { TYPES } from '../src/types.js';
+import { TYPES, countTypes, typeOf } from '../src/types.js';
 import { LEVELS } from '../src/levels.js';
-import { createBins, hasSpace, isComplete, isFrozen, isWon, moveItem, wouldExplode } from '../src/rules.js';
+import { createBins, getMoveBlocker, isComplete, isFrozen, isWon, moveItem, openLock } from '../src/rules.js';
 
 /** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
 const MOVE_LIMIT = 1000;
-
-/** Die Sorte eines Fach-Eintrags. Ein Eintrag ist Text oder Objekt mit fx. */
-function typeOf(entry) {
-  return typeof entry === 'string' ? entry : entry.type;
-}
 
 /**
  * Sucht die günstigste Zuordnung Sorte → Fach. Jede Sorte bekommt genau ein
@@ -70,20 +65,16 @@ function bestHome(level) {
 function buildSolution(level, home) {
   const capacity = level.capacity;
   let bins = createBins(level);
-  const locks = new Set(level.locked ?? []);
+  let locks = new Set(level.locked ?? []);
   const moves = [];
 
-  // Ein Zug ist erlaubt, wenn Ziel Platz hat, nicht fremdes Ziel verschlossen
-  // ist und keine Bombe explodieren würde.
-  const allowed = (item, to, from) =>
-    to !== from &&
-    hasSpace(bins[to], capacity) &&
-    !(locks.has(to) && item.fx !== 'key') &&
-    !wouldExplode(bins[to], item);
+  const allowed = (from, at, to) =>
+    getMoveBlocker(bins, from, at, to, capacity, locks) === null;
 
   const apply = (from, at, to) => {
+    const item = bins[from][at];
     bins = moveItem(bins, from, at, to);
-    if (locks.has(to) && bins[to].at(-1).fx === 'key') locks.delete(to);
+    locks = openLock(locks, item, to);
     moves.push({ from, at, to });
   };
 
@@ -98,7 +89,7 @@ function buildSolution(level, home) {
       for (let at = 0; at < source.length; at += 1) {
         if (isFrozen(source[at])) continue;
         const to = home.get(source[at].type);
-        if (!allowed(source[at], to, from)) continue;
+        if (!allowed(from, at, to)) continue;
         apply(from, at, to);
         moved = true;
         break;
@@ -113,8 +104,7 @@ function buildSolution(level, home) {
       if (isComplete(source, capacity) || source.length === 0) continue;
       const at = source.findIndex((item) => !isFrozen(item) && home.get(item.type) !== from);
       if (at < 0) continue;
-      const item = source[at];
-      const to = bins.findIndex((_, index) => allowed(item, index, from));
+      const to = bins.findIndex((_, index) => allowed(from, at, index));
       if (to < 0) continue;
       apply(from, at, to);
       broken = true;
@@ -201,7 +191,7 @@ if (problems.length === 0) {
 let lastMoves = 0;
 let lastCost = 0;
 for (const { index, level, cost, moves } of results) {
-  const types = new Set(level.bins.flat().map(typeOf)).size;
+  const types = countTypes(level);
   // Showcase-Level mit Sonderregeln stehen außerhalb der Reihenfolge.
   if (!level.showcase) {
     if (moves < lastMoves || (moves === lastMoves && cost < lastCost)) {

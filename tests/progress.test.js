@@ -55,3 +55,20 @@ test('saveResults ohne Storage wirft nicht', () => {
   saveResults(null, emptyResults());
   clearResults(null);
 });
+
+test('loadResults entfernt ungültige und doppelte Einträge', () => {
+  const storage = makeStorage();
+  storage.setItem('tidy-game:results', JSON.stringify({
+    done: [0, 0, -1, 1.5, 99],
+    times: { 0: 42, 1: 1.5, 2: -1, 3: null, '04': 10, 99: 20 },
+  }));
+
+  assert.deepEqual(loadResults(storage, 13), { done: [0], times: { 0: 42 } });
+});
+
+test('loadResults behält einen gelösten Level ohne Zeit', () => {
+  const storage = makeStorage();
+  storage.setItem('tidy-game:results', JSON.stringify({ done: [0] }));
+
+  assert.deepEqual(loadResults(storage, 13), { done: [0], times: {} });
+});

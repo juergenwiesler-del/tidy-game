@@ -1,7 +1,7 @@
 // Zeichnet den Zustand ins DOM. Dieses Modul kennt keine Regel. Es liest den
 // Zustand und die Level-Daten und schreibt Klassen und Elemente.
 
-import { TYPES } from './types.js';
+import { TYPES, countTypes } from './types.js';
 import { isComplete, isFrozen, isWon } from './rules.js';
 
 /** Wie lange ein abweisendes Fach schüttelt. Länger als die Animation in styles.css. */
@@ -32,7 +32,7 @@ export function mount(level) {
   shelfEl.textContent = '';
   shelfEl.dataset.slots = String(level.capacity);
   shelfEl.setAttribute('aria-label', `Regal mit ${level.bins.length} Fächern`);
-  typeCount = new Set(level.bins.flat()).size;
+  typeCount = countTypes(level);
 
   level.bins.forEach((_, index) => {
     const bin = document.createElement('div');
@@ -151,8 +151,13 @@ export function paintResults(levels, results) {
     li.dataset.index = String(index);
     li.setAttribute('role', 'button');
     li.setAttribute('tabindex', '0');
-    const time = results.times[String(index)];
-    const status = solved ? `gelöst in ${formatTime(time)}` : 'nicht gelöst';
+    const time = results.times?.[String(index)];
+    let status = 'nicht gelöst';
+    if (solved) {
+      status = Number.isSafeInteger(time) && time >= 0
+        ? `gelöst in ${formatTime(time)}`
+        : 'gelöst, Zeit nicht verfügbar';
+    }
     li.textContent = `Level ${index + 1} – ${level.name}: ${status}`;
     li.setAttribute('aria-label', `Level ${index + 1}, ${level.name}, ${status}. Auswählen zum Level wechseln.`);
     resultsListEl.append(li);

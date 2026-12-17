@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { createBins, hasSpace, isComplete, isFrozen, isGrabbable, isWon, moveItem, wouldExplode } from '../src/rules.js';
+import { createBins, getMoveBlocker, hasSpace, isComplete, isFrozen, isGrabbable, isWon, moveItem, openLock, wouldExplode } from '../src/rules.js';
 
 /** Baut ein Item. */
 const item = (id, type) => ({ id, type });
@@ -100,4 +100,40 @@ test('wouldExplode nur bei Bombe auf fremder Sorte', () => {
   assert.equal(wouldExplode([{ id: 'i1', type: 'konserve' }], bomb), false);
   assert.equal(wouldExplode([{ id: 'i1', type: 'milch' }], bomb), true);
   assert.equal(wouldExplode([{ id: 'i1', type: 'milch' }], { id: 'i2', type: 'milch' }), false);
+});
+
+test('getMoveBlocker prüft Ziel, Schloss, Bombe und Eis', () => {
+  const bins = [
+    [item('i0', 'milch')],
+    [item('i1', 'kaese'), item('i2', 'apfel')],
+    [],
+  ];
+  const locks = new Set([2]);
+
+  assert.equal(getMoveBlocker(bins, 0, 0, 1, 3, locks), null);
+  assert.equal(getMoveBlocker(bins, 0, 0, 1, 2, locks), 'full');
+  assert.equal(getMoveBlocker(bins, 0, 0, 2, 3, locks), 'locked');
+  assert.equal(getMoveBlocker(bins, 0, 0, 99, 3, locks), 'invalid');
+
+  const bombBins = [
+    [{ id: 'i3', type: 'konserve', fx: 'bomb' }],
+    [item('i4', 'milch')],
+    [],
+  ];
+  assert.equal(getMoveBlocker(bombBins, 0, 0, 1, 3), 'bomb');
+  assert.equal(getMoveBlocker(bombBins, 0, 0, 2, 3), null);
+
+  const frozenBins = [[{ ...item('i5', 'milch'), fx: 'ice', frozen: 1 }], []];
+  assert.equal(getMoveBlocker(frozenBins, 0, 0, 1, 3), 'invalid');
+});
+
+test('openLock öffnet nur mit Schlüssel und ohne Mutation', () => {
+  const locks = new Set([2]);
+  const key = { id: 'i0', type: 'konserve', fx: 'key' };
+  const next = openLock(locks, key, 2);
+
+  assert.notEqual(next, locks);
+  assert.deepEqual([...next], []);
+  assert.deepEqual([...locks], [2]);
+  assert.equal(openLock(locks, item('i1', 'milch'), 2), locks);
 });

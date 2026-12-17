@@ -50,6 +50,8 @@ Der Fortschritt steht in `localStorage` unter dem Schlüssel `tidy-game:results`
 
 - `done` sind die Indizes der gelösten Level in `LEVELS`.
 - `times` hält je Level-Index die beste Zeit in Sekunden.
+- Ungültige Einträge werden beim Laden verworfen.
+- Fehlt eine Zeit für ein gelöstes Level, zeigt der Dialog `Zeit nicht verfügbar`.
 
 Der Schlüssel hat keine Versionsnummer. Neue Versionen löschen die Ergebnisse
 nicht; nur der Nutzer setzt sie im Dialog zurück.
@@ -66,9 +68,9 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 | R4 | Ein fertiges Fach gibt nichts mehr her. | `isGrabbable` |
 | R5 | Ein Zug legt das Item rechts an das Zielfach. | `moveItem` |
 | R6 | Das Level ist gewonnen, wenn jedes Fach leer oder fertig ist. | `isWon` |
-| R7 | Ein verschlossenes Fach nimmt nur den Schlüssel (`fx: 'key'`) auf; der Schlüssel öffnet es dauerhaft. | `main.js` |
+| R7 | Ein verschlossenes Fach nimmt nur den Schlüssel (`fx: 'key'`) auf; der Schlüssel öffnet es dauerhaft. | `getMoveBlocker`, `openLock` |
 | R8 | Gefrorene Items (`fx: 'ice'`) sind nicht greifbar; jeder Zug taut alle Eis-Items um 1 auf. Das ❄️-Abzeichen verschwindet beim Auftauen. | `isFrozen`, `moveItem` |
-| R9 | Eine Bombe (`fx: 'bomb'`) auf einer fremden Sorte öffnet den Bomben-Dialog; danach startet das Level neu. | `wouldExplode` |
+| R9 | Eine Bombe (`fx: 'bomb'`) auf einer fremden Sorte öffnet den Bomben-Dialog; danach startet das Level neu. | `getMoveBlocker`, `wouldExplode` |
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
 

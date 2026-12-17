@@ -4,7 +4,7 @@
 
 import { TYPES } from './types.js';
 import { LEVELS } from './levels.js';
-import { createBins, hasSpace, isComplete, isFrozen, isGrabbable, isWon, moveItem, wouldExplode } from './rules.js';
+import { createBins, getMoveBlocker, isComplete, isFrozen, isGrabbable, isWon, moveItem, openLock } from './rules.js';
 import { mount, paint, paintTimer, paintResults, markOver, shake, binAt } from './view.js';
 import { loadResults, saveResults, clearResults, markSolved } from './progress.js';
 
@@ -41,7 +41,7 @@ function getStorage() {
 const storage = getStorage();
 
 /** Die gespeicherten Ergebnisse: gelöste Level und beste Zeiten. */
-let results = loadResults(storage);
+let results = loadResults(storage, LEVELS.length);
 
 /** Das laufende Level. Seine Nummer ist sein Platz in LEVELS. */
 let current = LEVELS[0];
@@ -182,9 +182,11 @@ function otherBin(point, from) {
  * @param {{ x: number, y: number }} point
  * @param {number} from
  */
-function markTarget(point, from) {
+function markTarget(point, from, itemIndex) {
   const target = otherBin(point, from);
-  markOver(target !== -1 && hasSpace(bins[target], current.capacity) ? target : -1);
+  const allowed = target !== -1
+    && getMoveBlocker(bins, from, itemIndex, target, current.capacity, locks) === null;
+  markOver(allowed ? target : -1);
 }
 
 shelfEl.addEventListener('pointerdown', (event) => {
@@ -242,7 +244,7 @@ document.addEventListener('pointermove', (event) => {
   }
 
   drag.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(-2deg)`;
-  markTarget({ x: event.clientX, y: event.clientY }, drag.from);
+  markTarget({ x: event.clientX, y: event.clientY }, drag.from, drag.itemIndex);
 });
 
 document.addEventListener('pointerup', (event) => {
@@ -254,30 +256,31 @@ document.addEventListener('pointerup', (event) => {
 
   if (target === -1) return;
 
-  if (!hasSpace(bins[target], current.capacity)) {
+  const item = bins[from][itemIndex];
+  const blocker = getMoveBlocker(bins, from, itemIndex, target, current.capacity, locks);
+
+  if (blocker === 'full') {
     shake(target);
     say(`Fach ${target + 1} ist voll.`);
     return;
   }
 
-  const item = bins[from][itemIndex];
-
-  // Ein verschlossenes Fach nimmt nur den Schlüssel auf.
-  if (locks.has(target) && item.fx !== 'key') {
+  if (blocker === 'locked') {
     shake(target);
     say(`Fach ${target + 1} ist verschlossen.`);
     return;
   }
 
-  // Eine Bombe auf einer fremden Sorte öffnet den Dialog; danach startet das Level neu.
-  if (wouldExplode(bins[target], item)) {
+  if (blocker === 'bomb') {
     say('Die Bombe ist explodiert!');
     boomDialogEl.showModal();
     return;
   }
 
+  if (blocker !== null) return;
+
   bins = moveItem(bins, from, itemIndex, target);
-  if (locks.has(target) && item.fx === 'key') locks.delete(target);
+  locks = openLock(locks, item, target);
   draw();
 
   if (isWon(bins, current.capacity)) {
@@ -332,7 +335,7 @@ dialogEl.addEventListener('click', (event) => {
 
 resultsResetEl.addEventListener('click', () => {
   clearResults(storage);
-  results = loadResults(storage);
+  results = loadResults(storage, LEVELS.length);
   paintResults(LEVELS, results);
   updateResultsButton();
   start(LEVELS.indexOf(current));
