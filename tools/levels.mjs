@@ -12,7 +12,7 @@
 //    anderen Items müssen wandern.
 
 import { TYPES, countTypes, typeOf } from '../src/types.js';
-import { LEVELS } from '../src/levels.js';
+import { LEVELS, REGULAR_LEVELS, BONUS_LEVELS, levelTitle } from '../src/levels.js';
 import { createBins, getMoveBlocker, isComplete, isFrozen, isWon, moveItem, openLock } from '../src/rules.js';
 
 /** Wie viele Züge die Suche höchstens baut. Ein Fehler im Aufbau fällt so auf. */
@@ -119,14 +119,25 @@ function buildSolution(level, home) {
 /**
  * Prüft die Daten eines Levels.
  * @param {{ name: string, capacity: number, bins: string[][] }} level
- * @param {number} index
  */
-function checkLevel(level, index) {
-  const label = `Level ${index + 1}`;
+function checkLevel(level) {
+  const label = levelTitle(level);
   const problems = [];
 
   if (![3, 4].includes(level.capacity)) {
     problems.push(`${label}: "capacity" muss 3 oder 4 sein`);
+  }
+  if (level.bins.length > 10) {
+    problems.push(`${label}: höchstens 10 Fächer erlaubt`);
+  }
+  if (level.expanded && level.capacity !== 3) {
+    problems.push(`${label}: Erweiterte Level müssen Kapazität 3 haben`);
+  }
+  if (level.category !== 'bonus') {
+    if (level.locked) problems.push(`${label}: reguläre Level dürfen keine Schlösser haben`);
+    if (level.bins.flat().some((entry) => typeof entry !== 'string')) {
+      problems.push(`${label}: reguläre Level dürfen keine Sondermechaniken haben`);
+    }
   }
 
   const counts = new Map();
@@ -173,40 +184,43 @@ function pad(value, width) {
 }
 
 const problems = [];
-LEVELS.forEach((level, index) => problems.push(...checkLevel(level, index)));
+LEVELS.forEach((level) => problems.push(...checkLevel(level)));
 
+const orderedLevels = [...REGULAR_LEVELS, ...BONUS_LEVELS];
 const results = [];
 if (problems.length === 0) {
-  LEVELS.forEach((level, index) => {
+  orderedLevels.forEach((level) => {
     try {
       const { cost, home } = bestHome(level);
       const moves = buildSolution(level, home);
-      results.push({ index, level, cost, moves: moves.length });
+      results.push({ level, cost, moves: moves.length });
     } catch (error) {
-      problems.push(`Level ${index + 1}: ${error.message}`);
+      problems.push(`${levelTitle(level)}: ${error.message}`);
     }
   });
 }
 
 let lastMoves = 0;
 let lastCost = 0;
-for (const { index, level, cost, moves } of results) {
+let lastTitle = '';
+for (const { level, cost, moves } of results) {
   const types = countTypes(level);
-  // Showcase-Level mit Sonderregeln stehen außerhalb der Reihenfolge.
-  if (!level.showcase) {
+  const title = levelTitle(level);
+  if (level.category !== 'bonus') {
     if (moves < lastMoves || (moves === lastMoves && cost < lastCost)) {
       problems.push(
-        `Level ${index + 1}: ${moves} Züge, ${cost} Items wandern. ` +
-          `Level ${index} verlangt ${lastMoves} Züge, ${lastCost} Items. Das ist leichter.`,
+        `${title}: ${moves} Züge, ${cost} Items wandern. ` +
+          `${lastTitle} verlangt ${lastMoves} Züge, ${lastCost} Items. Das ist leichter.`,
       );
       break;
     }
     lastMoves = moves;
     lastCost = cost;
+    lastTitle = title;
   }
 
   console.log(
-    `OK  Level ${index + 1}  ${level.name.padEnd(16)}` +
+    `OK  ${title.padEnd(16)} ${level.name.padEnd(20)}` +
       `${pad(types, 2)} Sorten  ${pad(level.capacity, 2)} Plätze  ` +
       `${pad(level.bins.length, 2)} Fächer  ` +
       `${pad(moves, 2)} Züge  ${pad(cost, 2)} wandern`,
@@ -218,4 +232,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`\nOK  ${LEVELS.length} Level lösbar, die Schwierigkeit fällt von Level zu Level nicht ab.`);
+console.log(
+  `\nOK  ${REGULAR_LEVELS.length} reguläre Level und ${BONUS_LEVELS.length} Bonus-Level lösbar. ` +
+    'Die Schwierigkeit fällt in der regulären Reihenfolge nicht ab.',
+);

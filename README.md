@@ -2,14 +2,15 @@
 
 Ein Sortier-Spiel im Browser — gedacht für Desktop und Handy.
 
-Stand: **13 Level sind spielbar**. Die Seite ist bewusst ohne Build gebaut:
+Stand: **20 reguläre Level und 3 Bonus-Level sind spielbar**. Die Seite ist
+bewusst ohne Build gebaut:
 reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein
 `node_modules`.
 
 ## Spielen
 
-Das Regal hat sechs Fächer. In ein Fach passen drei oder vier Items. Am Start
-liegen die Sorten gemischt im Regal. Einige Fächer sind leer.
+Das Regal hat höchstens zehn Fächer. In ein Fach passen drei oder vier Items.
+Am Start liegen die Sorten gemischt im Regal. Einige Fächer sind leer.
 
 Ziehe ein Item mit der Maus oder dem Finger in ein anderes Fach. Du kannst
 jedes Item greifen, auch das gerade abgelegte. Eine Ausnahme gibt es: ein
@@ -23,38 +24,57 @@ Ein Fach nimmt jede Sorte auf, solange Platz frei ist. Ein Fach ist fertig, wenn
 es voll ist und nur eine Sorte enthält. Es wird grün und nimmt nichts mehr an.
 Sind alle Sorten fertig, meldet das Spiel das Ende des Levels.
 
-Links und rechts vom Level-Namen stehen zwei Pfeile. Damit wechselst du das
-Level in beide Richtungen. Der Wechsel läuft im Kreis: nach Level 13 kommt
-Level 1. Mit „Neu starten“ beginnt das aktuelle Level von vorn.
+Links und rechts vom Level-Namen stehen zwei Pfeile. Damit wechselst du innerhalb
+der aktuellen Kategorie in beide Richtungen. Reguläre Level laufen im Kreis:
+nach Level 20 kommt Level 1. Bonus-Level öffnest du im separaten Bonus-Bereich
+im Ergebnis-Dialog. Mit „Neu starten“ beginnt das aktuelle Level von vorn.
 
 Das Spiel selbst hat keine Tastaturbedienung. Es ist auf Zeigen und Ziehen ausgelegt.
 
 ## Die Level
 
-| Level | Name              | Sorten | Plätze je Fach | Fächer |
-| ----- | ----------------- | ------ | -------------- | ------ |
-| 1     | Kleiner Vorrat    | 3      | 3              | 6      |
-| 2     | Vier Sorten       | 4      | 3              | 6      |
-| 3     | Fünf Sorten       | 5      | 3              | 6      |
-| 4     | Große Fächer      | 5      | 4              | 6      |
-| 5     | Voller Schrank    | 5      | 4              | 6      |
-| 6     | Ohne leeres Fach  | 5      | 4              | 6      |
-| 7     | Eng gefüllt       | 5      | 4              | 6      |
-| 8     | Viele halbe Fächer | 5     | 4              | 6      |
-| 9     | Letzter freier Platz | 5   | 4              | 6      |
-| 10    | Voll und bunt     | 5      | 4              | 6      |
-| 11    | Verschlossen      | 5      | 4              | 6      |
-| 12    | Eiszeit           | 5      | 4              | 6      |
-| 13    | Vorsicht, Bombe!  | 5      | 4              | 6      |
+### Regulär
 
-Die Level 1 bis 10 bilden die Schwierigkeits-Reihenfolge. `tools/levels.mjs` baut
-für jedes Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist
-jedes Level lösbar. Das Werkzeug prüft auch die Anzahl der Items je Sorte.
-Level 11 bis 13 sind Showcase-Level mit Schlüssel, Eis und Bombe. Sie stehen
-außerhalb der Schwierigkeits-Reihenfolge.
+| Level | Name | Sorten | Plätze je Fach | Fächer |
+| --- | --- | --- | --- | --- |
+| 1 | Kleiner Vorrat | 3 | 3 | 6 |
+| 2 | Vier Sorten | 4 | 3 | 6 |
+| 3 | Fünf Sorten | 5 | 3 | 6 |
+| 4 | Frischer Mix | 5 | 3 | 6 |
+| 5 | Bunter Vorrat | 5 | 3 | 6 |
+| 6 | Weites Regal | 5 | 3 | 7 |
+| 7 | Acht Fächer | 5 | 3 | 8 |
+| 8 | Neun Fächer | 5 | 3 | 9 |
+| 9 | Dichter Mix | 5 | 3 | 6 |
+| 10 | Sieben Fächer | 5 | 3 | 7 |
+| 11 | Breites Regal | 5 | 3 | 8 |
+| 12 | Voller Mix | 5 | 3 | 6 |
+| 13 | Zehn Fächer | 5 | 3 | 10 |
+| 14 | Große Fächer | 5 | 4 | 6 |
+| 15 | Voller Schrank | 5 | 4 | 6 |
+| 16 | Ohne leeres Fach | 5 | 4 | 6 |
+| 17 | Eng gefüllt | 5 | 4 | 6 |
+| 18 | Viele halbe Fächer | 5 | 4 | 6 |
+| 19 | Letzter freier Platz | 5 | 4 | 6 |
+| 20 | Voll und bunt | 5 | 4 | 6 |
+
+### Bonus
+
+| Bonus | Name | Sorten | Plätze je Fach | Fächer |
+| --- | --- | --- | --- | --- |
+| 1 | Verschlossen | 5 | 4 | 6 |
+| 2 | Eiszeit | 5 | 4 | 6 |
+| 3 | Vorsicht, Bombe! | 5 | 4 | 6 |
+
+`tools/levels.mjs` baut für jedes Level eine Zugfolge und spielt sie mit den
+echten Regeln nach. Die reguläre Reihenfolge folgt `order`. Die Schwierigkeit
+fällt dabei nicht ab. Die zehn neuen Level stehen auf den Plätzen 4 bis 13. Sie haben Kapazität 3,
+höchstens 10 Fächer und keine Sondermechaniken. Bonus-Level mit Schlüssel, Eis
+und Bombe stehen außerhalb der Schwierigkeits-Reihenfolge.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
-Fächern, von links nach rechts. Die letzte Sorte liegt rechts.
+Fächern, von links nach rechts. Die letzte Sorte liegt rechts. `order` bestimmt
+Anzeige und Navigation. Der `LEVELS`-Index bleibt die Speicher-ID.
 
 ## Lokal starten
 
@@ -80,7 +100,7 @@ Der Befehl prüft drei Bereiche:
   existieren im HTML. Jede Klasse aus HTML und Skript hat eine CSS-Regel, und
   keine CSS-Regel ist übrig. Jede lokale Bild- und Dateireferenz existiert. Das
   Modul-Script ist eingebunden, und es gibt keine Debug-Reste.
-- **Level:** alle Level sind lösbar, und die Schwierigkeit steigt
+- **Level:** alle Level sind lösbar, und die reguläre Schwierigkeit fällt nicht ab
   (`node tools/levels.mjs`).
 - **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js` und
   das Laden der Seite.
@@ -103,7 +123,7 @@ prüft auch sich selbst: Zwei eingebaute Fehler müssen auffallen.
 index.html                  Seite und leerer Rahmen für das Regal
 styles.css                  Gestaltung, responsiv, heller Holz-Look
 src/types.js                die Sorten und ihre Bilder
-src/levels.js               die Level als Daten
+src/levels.js               Level, Kategorien und Reihenfolge
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/progress.js             Speicher für Ergebnisse und Zeiten
 src/view.js                 zeichnet den Zustand ins DOM
@@ -112,6 +132,7 @@ tests/rules.test.js         Tests der Regeln (node --test)
 tests/app.test.js           Smoke Test: die Seite lädt und zeichnet Level 1
 tests/progress.test.js      Tests für gespeicherte Ergebnisse
 tests/view.test.js          Tests für Zähler und Ergebnisanzeige
+tests/levels.test.js        Tests für Kategorien und Level-Reihenfolge
 specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
 tasks/                      Aufträge, eine Datei je Auftrag (Vorlage: vorlage.md)

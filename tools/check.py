@@ -38,6 +38,7 @@ TEST_FILES = (
     ROOT / "tests" / "app.test.js",
     ROOT / "tests" / "progress.test.js",
     ROOT / "tests" / "view.test.js",
+    ROOT / "tests" / "levels.test.js",
 )
 
 VOID = {

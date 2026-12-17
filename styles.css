@@ -188,6 +188,12 @@ body {
   color: var(--ink-strong);
 }
 
+.results-dialog h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: var(--ink-strong);
+}
+
 .results-list {
   margin: 0 0 0.9rem;
   padding: 0;
@@ -195,7 +201,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  max-height: 50dvh;
+  max-height: 30dvh;
   overflow: auto;
 }
 
@@ -599,6 +605,13 @@ body {
 @media (min-width: 30rem) {
   .shelf {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shelf[data-bins='7'],
+  .shelf[data-bins='8'],
+  .shelf[data-bins='9'],
+  .shelf[data-bins='10'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .item-wrap {
