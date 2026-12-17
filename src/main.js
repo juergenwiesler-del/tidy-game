@@ -3,7 +3,7 @@
 // Bedienung: Ziehen mit Maus oder Finger. Es gibt keine Tastaturbedienung.
 
 import { TYPES } from './types.js';
-import { LEVELS } from './levels.js';
+import { LEVELS, REGULAR_LEVELS, BONUS_LEVELS, levelLabel, levelTitle } from './levels.js';
 import { createBins, getMoveBlocker, isComplete, isFrozen, isGrabbable, isWon, moveItem, openLock } from './rules.js';
 import { mount, paint, paintTimer, paintResults, markOver, shake, binAt } from './view.js';
 import { loadResults, saveResults, clearResults, markSolved } from './progress.js';
@@ -21,6 +21,7 @@ const nameEl = document.querySelector('#level-name');
 const resultsEl = document.querySelector('#results');
 const dialogEl = document.querySelector('#results-dialog');
 const resultsListEl = document.querySelector('#results-list');
+const bonusListEl = document.querySelector('#bonus-list');
 const resultsResetEl = document.querySelector('#results-reset');
 const resultsCloseEl = document.querySelector('#results-close');
 const boomDialogEl = document.querySelector('#boom-dialog');
@@ -98,14 +99,15 @@ function updateResultsButton() {
 }
 
 /**
- * Der Index des ersten nicht gelösten Levels, oder 0 wenn alle gelöst sind.
+ * Der Index des ersten nicht gelösten regulären Levels.
  * Beim Öffnen startet das Spiel dort.
  */
 function firstUnsolved() {
-  for (let index = 0; index < LEVELS.length; index += 1) {
+  for (const level of REGULAR_LEVELS) {
+    const index = LEVELS.indexOf(level);
     if (!results.done.includes(index)) return index;
   }
-  return 0;
+  return LEVELS.indexOf(REGULAR_LEVELS[0]);
 }
 
 /**
@@ -140,7 +142,7 @@ function announce(text, binIndex) {
 }
 
 /**
- * Startet ein Level. Die Nummer läuft im Kreis, damit die Pfeile immer wirken.
+ * Startet ein Level. Die Pfeile laufen innerhalb der Kategorie im Kreis.
  * @param {number} at
  */
 function start(at) {
@@ -148,11 +150,13 @@ function start(at) {
   current = LEVELS[(at + LEVELS.length) % LEVELS.length];
   mount(current);
   reset();
-  const position = LEVELS.indexOf(current) + 1;
-  const label = `Level ${position} von ${LEVELS.length}: ${current.name}`;
-  const doneMark = results.done.includes(position - 1) ? ' ✓' : '';
+  const index = LEVELS.indexOf(current);
+  const label = `${levelLabel(current)}: ${current.name}`;
+  const doneMark = results.done.includes(index) ? ' ✓' : '';
   nameEl.textContent = `${label}${doneMark}`;
-  document.title = `Level ${position} – Tidy Game`;
+  document.title = `${levelTitle(current)} – Tidy Game`;
+  prevEl.setAttribute('aria-label', current.category === 'bonus' ? 'Voriges Bonus-Level' : 'Voriges Level');
+  nextEl.setAttribute('aria-label', current.category === 'bonus' ? 'Nächstes Bonus-Level' : 'Nächstes Level');
   updateResultsButton();
   say(`${label}.`);
 }
@@ -298,8 +302,15 @@ document.addEventListener('pointercancel', () => {
   if (drag) endDrag();
 });
 
-prevEl.addEventListener('click', () => start(LEVELS.indexOf(current) - 1));
-nextEl.addEventListener('click', () => start(LEVELS.indexOf(current) + 1));
+function changeLevel(direction) {
+  const levels = current.category === 'bonus' ? BONUS_LEVELS : REGULAR_LEVELS;
+  const index = levels.indexOf(current);
+  const next = levels[(index + direction + levels.length) % levels.length];
+  start(LEVELS.indexOf(next));
+}
+
+prevEl.addEventListener('click', () => changeLevel(-1));
+nextEl.addEventListener('click', () => changeLevel(1));
 
 resetEl.addEventListener('click', () => {
   reset();
@@ -313,20 +324,29 @@ resultsEl.addEventListener('click', () => {
 
 resultsCloseEl.addEventListener('click', () => dialogEl.close());
 
-// Ein Klick auf ein Level in der Liste wechselt zu diesem Level.
-resultsListEl.addEventListener('click', (event) => {
+function resultIndex(event) {
   const li = event.target.closest('li');
-  if (li) jumpToLevel(Number(li.dataset.index));
-});
+  const index = li ? Number(li.dataset.index) : -1;
+  return Number.isInteger(index) && index >= 0 ? index : -1;
+}
 
-// Gleicher Sprung mit der Tastatur.
-resultsListEl.addEventListener('keydown', (event) => {
+function selectResult(event) {
+  const index = resultIndex(event);
+  if (index >= 0) jumpToLevel(index);
+}
+
+function keySelectResult(event) {
   if (event.key !== 'Enter' && event.key !== ' ') return;
-  const li = event.target.closest('li');
-  if (!li) return;
+  const index = resultIndex(event);
+  if (index < 0) return;
   event.preventDefault();
-  jumpToLevel(Number(li.dataset.index));
-});
+  jumpToLevel(index);
+}
+
+for (const listEl of [resultsListEl, bonusListEl]) {
+  listEl.addEventListener('click', selectResult);
+  listEl.addEventListener('keydown', keySelectResult);
+}
 
 // Ein Klick auf den dunklen Rand schließt den Dialog.
 dialogEl.addEventListener('click', (event) => {

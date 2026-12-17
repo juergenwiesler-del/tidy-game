@@ -2,6 +2,7 @@
 // Zustand und die Level-Daten und schreibt Klassen und Elemente.
 
 import { TYPES, countTypes } from './types.js';
+import { levelsInCategory, levelTitle } from './levels.js';
 import { isComplete, isFrozen, isWon } from './rules.js';
 
 /** Wie lange ein abweisendes Fach schüttelt. Länger als die Animation in styles.css. */
@@ -12,6 +13,7 @@ const progressEl = document.querySelector('#progress');
 const doneEl = document.querySelector('#done');
 const timerEl = document.querySelector('#timer');
 const resultsListEl = document.querySelector('#results-list');
+const bonusListEl = document.querySelector('#bonus-list');
 
 /** Die Fächer als Elemente, in der Reihenfolge des Levels. */
 let binEls = [];
@@ -31,6 +33,7 @@ export function mount(level) {
   binEls = [];
   shelfEl.textContent = '';
   shelfEl.dataset.slots = String(level.capacity);
+  shelfEl.dataset.bins = String(level.bins.length);
   shelfEl.setAttribute('aria-label', `Regal mit ${level.bins.length} Fächern`);
   typeCount = countTypes(level);
 
@@ -141,9 +144,10 @@ export function paintTimer(totalSeconds) {
  * @param {{ name: string }[]} levels
  * @param {{ done: number[], times: Record<string, number> }} results
  */
-export function paintResults(levels, results) {
-  resultsListEl.textContent = '';
-  levels.forEach((level, index) => {
+function paintResultGroup(listEl, levels, results, category) {
+  listEl.textContent = '';
+  for (const level of levelsInCategory(levels, category)) {
+    const index = levels.indexOf(level);
     const solved = results.done.includes(index);
     const li = document.createElement('li');
     li.classList.add('result');
@@ -158,10 +162,16 @@ export function paintResults(levels, results) {
         ? `gelöst in ${formatTime(time)}`
         : 'gelöst, Zeit nicht verfügbar';
     }
-    li.textContent = `Level ${index + 1} – ${level.name}: ${status}`;
-    li.setAttribute('aria-label', `Level ${index + 1}, ${level.name}, ${status}. Auswählen zum Level wechseln.`);
-    resultsListEl.append(li);
-  });
+    const title = levelTitle(level, levels);
+    li.textContent = `${title} – ${level.name}: ${status}`;
+    li.setAttribute('aria-label', `${title}, ${level.name}, ${status}. Auswählen zum Level wechseln.`);
+    listEl.append(li);
+  }
+}
+
+export function paintResults(levels, results) {
+  paintResultGroup(resultsListEl, levels, results, 'regular');
+  paintResultGroup(bonusListEl, levels, results, 'bonus');
 }
 
 /**

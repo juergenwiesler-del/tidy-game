@@ -98,8 +98,8 @@ test('die Seite lädt und zeichnet das erste Level', async () => {
     9,
     'neun Items in Level 1',
   );
-  assert.equal(doc.querySelector('#level-name').textContent, 'Level 1 von 13: Kleiner Vorrat');
-  assert.equal(doc.querySelector('#status').textContent, 'Level 1 von 13: Kleiner Vorrat.');
+  assert.equal(doc.querySelector('#level-name').textContent, 'Level 1 von 20: Kleiner Vorrat');
+  assert.equal(doc.querySelector('#status').textContent, 'Level 1 von 20: Kleiner Vorrat.');
   assert.equal(doc.querySelector('#done').hidden, true);
   assert.equal(doc.title, 'Level 1 – Tidy Game');
 });
