@@ -19,19 +19,25 @@ export function emptyResults() {
  * @param {{ getItem: (key: string) => string | null } | null} storage
  * @returns {{ done: number[], times: Record<string, number> }}
  */
-export function loadResults(storage) {
+export function loadResults(storage, levelCount = Number.POSITIVE_INFINITY) {
   if (!storage) return emptyResults();
   try {
     const raw = storage.getItem(KEY);
     if (!raw) return emptyResults();
     const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return emptyResults();
+    const validIndex = (value) =>
+      Number.isSafeInteger(value) && value >= 0 && value < levelCount;
     const done = Array.isArray(data.done)
-      ? data.done.filter((n) => Number.isInteger(n) && n >= 0)
+      ? [...new Set(data.done.filter(validIndex))]
       : [];
     const times = {};
-    if (data.times && typeof data.times === 'object') {
+    if (data.times && typeof data.times === 'object' && !Array.isArray(data.times)) {
       for (const [key, value] of Object.entries(data.times)) {
-        if (Number.isFinite(value) && value >= 0) times[key] = value;
+        const index = Number(key);
+        if (validIndex(index) && String(index) === key && Number.isSafeInteger(value) && value >= 0) {
+          times[key] = value;
+        }
       }
     }
     return { done, times };

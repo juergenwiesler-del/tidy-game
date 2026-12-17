@@ -2,7 +2,7 @@
 
 Ein Sortier-Spiel im Browser — gedacht für Desktop und Handy.
 
-Stand: **fünf Level sind spielbar**. Die Seite ist bewusst ohne Build gebaut:
+Stand: **13 Level sind spielbar**. Die Seite ist bewusst ohne Build gebaut:
 reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein
 `node_modules`.
 
@@ -24,25 +24,34 @@ es voll ist und nur eine Sorte enthält. Es wird grün und nimmt nichts mehr an.
 Sind alle Sorten fertig, meldet das Spiel das Ende des Levels.
 
 Links und rechts vom Level-Namen stehen zwei Pfeile. Damit wechselst du das
-Level in beide Richtungen. Der Wechsel läuft im Kreis: nach Level 5 kommt
+Level in beide Richtungen. Der Wechsel läuft im Kreis: nach Level 13 kommt
 Level 1. Mit „Neu starten“ beginnt das aktuelle Level von vorn.
 
-Es gibt keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
+Das Spiel selbst hat keine Tastaturbedienung. Es ist auf Zeigen und Ziehen ausgelegt.
 
 ## Die Level
 
-| Level | Name           | Sorten | Plätze je Fach | Fächer |
-| ----- | -------------- | ------ | -------------- | ------ |
-| 1     | Kleiner Vorrat | 3      | 3              | 6      |
-| 2     | Vier Sorten    | 4      | 3              | 6      |
-| 3     | Fünf Sorten    | 5      | 3              | 6      |
-| 4     | Große Fächer   | 5      | 4              | 6      |
-| 5     | Voller Schrank | 5      | 4              | 6      |
+| Level | Name              | Sorten | Plätze je Fach | Fächer |
+| ----- | ----------------- | ------ | -------------- | ------ |
+| 1     | Kleiner Vorrat    | 3      | 3              | 6      |
+| 2     | Vier Sorten       | 4      | 3              | 6      |
+| 3     | Fünf Sorten       | 5      | 3              | 6      |
+| 4     | Große Fächer      | 5      | 4              | 6      |
+| 5     | Voller Schrank    | 5      | 4              | 6      |
+| 6     | Ohne leeres Fach  | 5      | 4              | 6      |
+| 7     | Eng gefüllt       | 5      | 4              | 6      |
+| 8     | Viele halbe Fächer | 5     | 4              | 6      |
+| 9     | Letzter freier Platz | 5   | 4              | 6      |
+| 10    | Voll und bunt     | 5      | 4              | 6      |
+| 11    | Verschlossen      | 5      | 4              | 6      |
+| 12    | Eiszeit           | 5      | 4              | 6      |
+| 13    | Vorsicht, Bombe!  | 5      | 4              | 6      |
 
-Die Schwierigkeit steigt von Level zu Level. `tools/levels.mjs` baut für jedes
-Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist das
-Level lösbar. Das Werkzeug prüft auch, ob jede Sorte genau einmal in ein Fach
-passt, und ob die Zahl der wandernden Items steigt.
+Die Level 1 bis 10 bilden die Schwierigkeits-Reihenfolge. `tools/levels.mjs` baut
+für jedes Level eine Zugfolge und spielt sie mit den echten Regeln nach. Damit ist
+jedes Level lösbar. Das Werkzeug prüft auch die Anzahl der Items je Sorte.
+Level 11 bis 13 sind Showcase-Level mit Schlüssel, Eis und Bombe. Sie stehen
+außerhalb der Schwierigkeits-Reihenfolge.
 
 Die Level stehen als Daten in `src/levels.js`. Ein Level ist eine Liste von
 Fächern, von links nach rechts. Die letzte Sorte liegt rechts.
@@ -76,6 +85,9 @@ Der Befehl prüft drei Bereiche:
 - **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js` und
   das Laden der Seite.
 
+Der manuelle Testplan für Browser-Interaktion steht in
+[docs/manual-test.md](docs/manual-test.md).
+
 Exit-Code 0 heißt: alles gut. Fehlt Node auf dem Rechner, endet der Befehl mit
 einem Fehler. Er meldet dann nicht, dass alles gut ist.
 
@@ -91,12 +103,15 @@ prüft auch sich selbst: Zwei eingebaute Fehler müssen auffallen.
 index.html                  Seite und leerer Rahmen für das Regal
 styles.css                  Gestaltung, responsiv, heller Holz-Look
 src/types.js                die Sorten und ihre Bilder
-src/levels.js               die fünf Level als Daten
+src/levels.js               die Level als Daten
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
+src/progress.js             Speicher für Ergebnisse und Zeiten
 src/view.js                 zeichnet den Zustand ins DOM
 src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
 tests/rules.test.js         Tests der Regeln (node --test)
 tests/app.test.js           Smoke Test: die Seite lädt und zeichnet Level 1
+tests/progress.test.js      Tests für gespeicherte Ergebnisse
+tests/view.test.js          Tests für Zähler und Ergebnisanzeige
 specs/game/spec.md          der Soll-Zustand: Regeln, Invarianten, Oberfläche
 docs/adrs/                  Architekturentscheidungen mit Begründung
 tasks/                      Aufträge, eine Datei je Auftrag (Vorlage: vorlage.md)
