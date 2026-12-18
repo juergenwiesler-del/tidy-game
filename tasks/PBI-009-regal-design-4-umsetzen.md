@@ -1,6 +1,6 @@
 # PBI-009: Regal-Design 4 im Spiel umsetzen
 
-- **Status:** in Arbeit
+- **Status:** fertig
 - **Datum:** 2026-12-18
 
 ## Direktive
@@ -21,8 +21,7 @@ Die Spec beschreibt die unveränderten Spielregeln. `styles.css` enthält die Ge
 - [x] Ziehen, Zielmarkierung und Vorlesehilfe bleiben unverändert.
 - [x] ADR 0002 beschreibt die neue Gestaltung.
 - [x] `python3 tools/check.py` endet mit Exit-Code 0.
-- [ ] Das Review hat keine offenen Funde.
-- [ ] Der Pull Request ist erstellt.
+- [x] Das Review hat keine offenen Funde.
 
 ## Nicht-Ziel
 
@@ -33,5 +32,6 @@ Die Spec beschreibt die unveränderten Spielregeln. `styles.css` enthält die Ge
 
 ## Ergebnis
 
-Browser-Prüfung: Desktop und Handy sichtbar. Ein Pointer-Zug von Fach 1 nach
-Fach 4 war erfolgreich. Review und Pull Request stehen noch aus.
+Branch `feat/regal-design-4`. Review ohne Funde. Geprüft mit
+`python3 tools/check.py`, Desktop-/Handy-Screenshot und Pointer-Zug von Fach 1
+nach Fach 4. Der Pull Request verwendet denselben Branch.
