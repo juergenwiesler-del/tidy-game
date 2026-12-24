@@ -1,15 +1,16 @@
-# Spec: Tidy Game
+# Spec: Spielabend
 
-Diese Spec beschreibt den Soll-Zustand des Spiels. Der Code erfüllt sie. Eine
+Diese Spec beschreibt den Soll-Zustand der Seite. Der Code erfüllt sie. Eine
 Änderung am Verhalten beginnt hier.
 
 ## Zweck
 
-Tidy Game ist ein Sortier-Spiel im Browser. Die Spielerin zieht Items in
-Fächer. Ein Fach ist fertig, wenn es voll ist und nur eine Sorte enthält. Sind
-alle Fächer fertig, ist das Level gewonnen.
+Die Seite enthält zwei Angebote. Tidy Game ist ein Sortier-Spiel im Browser.
+Die Spielerin zieht Items in Fächer. Ein Fach ist fertig, wenn es voll ist und
+nur eine Sorte enthält. Sind alle Fächer fertig, ist das Level gewonnen. Flip 7
+ist ein Punktezähler für das Kartenspiel Flip 7.
 
-Das Spiel läuft ohne Build und ohne Abhängigkeiten. Ein Push auf `main`
+Die Seite läuft ohne Build und ohne Abhängigkeiten. Ein Push auf `main`
 veröffentlicht die Seite über GitHub Pages.
 
 ## Begriffe
@@ -59,6 +60,17 @@ Der Fortschritt steht in `localStorage` unter dem Schlüssel `tidy-game:results`
 Der Schlüssel hat keine Versionsnummer. Neue Versionen löschen die Ergebnisse
 nicht; nur der Nutzer setzt sie im Dialog zurück.
 
+Der Flip-7-Zähler speichert Namen und Gesamtpunktzahlen unter
+`tidy-game:flip7`:
+
+```js
+{ "players": [{ "name": "Spieler 1", "score": 20 }] }
+```
+
+- Beim ersten Start hat der Zähler zwei Spieler mit 0 Punkten.
+- Ungültige gespeicherte Einträge werden verworfen.
+- „Partie zurücksetzen“ setzt alle Punktzahlen auf 0 und behält die Namen.
+
 ## Regeln
 
 Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
@@ -77,6 +89,23 @@ Die Regeln stehen als reine Funktionen in `src/rules.js`. Sie kennen kein DOM.
 
 Ein Zug gibt einen neuen Zustand zurück. Der alte Zustand bleibt unverändert.
 
+### Flip-7-Zähler
+
+- Die Start-Auswahl erscheint bei jedem Öffnen der Seite. Erst eine Auswahl zeigt
+  ein Spiel.
+- Die Reiter wechseln zwischen Tidy Game und Flip 7. Ein Wechsel löscht keinen
+  Fortschritt.
+- Der Zähler startet mit zwei Spielern. Spieler lassen sich hinzufügen und
+  entfernen. Mindestens ein Spieler bleibt bestehen.
+- Namen sind frei editierbar. Plus und Minus ändern die eingegebenen
+  Rundenpunkte um 1.
+- „Addieren“ addiert eine ganze positive oder negative Rundenpunktzahl zur
+  Gesamtpunktzahl des Spielers. Die eigene Eingabe wird danach auf 0 gesetzt.
+  Andere noch nicht bestätigte Eingaben bleiben stehen.
+- Der Zähler berechnet keine Kartenwerte und ermittelt keinen Gewinner. Die
+  Spielrunde trägt die Punkte manuell ein. Das offizielle Spielziel sind 200
+  Punkte.
+
 ## Invarianten
 
 Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
@@ -92,7 +121,9 @@ Diese Aussagen müssen jederzeit gelten. Eine Prüfung setzt sie durch.
 | Die Schwierigkeit fällt in der regulären Reihenfolge nach `order` nicht ab (Bonus-Level ausgenommen). Sie ist die Zahl der Züge in der Lösung; bei Gleichstand zählt die Zahl der wandernden Items. | `tools/levels.mjs` |
 | Die Ergebnisse liegen in `localStorage` und bleiben über Versionen erhalten; nur der Nutzer setzt sie zurück. | `tests/progress.test.js` |
 | Die Regeln halten ihre Zusagen. | `tests/rules.test.js` |
-| Die Seite lädt und zeichnet das erste Level. | `tests/app.test.js` |
+| Der Flip-7-Zähler rechnet und speichert nur gültige Ganzzahlen. | `tests/flip7.test.js` |
+| Die Start-Auswahl und die Reiter zeigen den gewählten Bereich. | `tests/app.test.js` |
+| Die Seite lädt und zeichnet das erste Level nach der Auswahl. | `tests/app.test.js` |
 | Jede Klasse und jede ID aus dem Code hat eine Gegenstelle. | `tools/check.py` |
 | Jede Dateireferenz existiert. | `tools/check.py` |
 
@@ -107,6 +138,11 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 
 | Element | Aufgabe |
 | --- | --- |
+| `#game-picker` | Start-Auswahl mit `#pick-tidy` und `#pick-flip7`. |
+| `#game-tabs` | Reiter-Leiste mit `#tidy-tab` und `#flip7-tab` nach der Start-Auswahl. |
+| `#tidy-panel`, `#flip7-panel` | Die zwei Spielbereiche. Nur der gewählte Bereich ist sichtbar. |
+| `#flip7-players` | Liste der Spieler im Flip-7-Zähler. |
+| `#flip7-add`, `#flip7-reset` | Fügt einen Spieler hinzu oder setzt alle Punktzahlen zurück. |
 | `#shelf` | Hält die Fächer als `.bin` mit `data-index`. Jedes Item ist ein `.item`. |
 | `#shelf[data-slots]` | Setzt die Spaltenzahl je Fach. `4` ergibt vier Spalten. |
 | `#shelf[data-bins]` | Bestimmt das Layout bei mehr als 6 Fächern. |
@@ -124,7 +160,7 @@ Regeln und Anzeige. Der Vertrag zwischen beiden:
 | `#results-close` | Schließt den Dialog. |
 | `#boom-dialog` | Dialog nach einer explodierten Bombe. |
 | `#boom-ok` | Schließt den Bomben-Dialog; das Level startet danach neu. |
-| `document.title` | `Level n – Tidy Game` oder `Bonus n – Tidy Game`. |
+| `document.title` | `Spielabend`, `Flip 7 – Punktezähler`, `Level n – Tidy Game` oder `Bonus n – Tidy Game`. |
 
 Ein Zeigerdruck gilt ab 6 Pixeln Strecke als Ziehen (`DRAG_THRESHOLD`). Kürzer
 ist ein Klick. Dann bewegt sich nichts.
@@ -143,13 +179,15 @@ Die Meldungen lauten:
 - Der Satz aus `#done` für den Sieg
 
 Die Level einer Kategorie laufen im Kreis. Reguläre und Bonus-Navigation sind
-getrennt. Beim Öffnen startet das Spiel im ersten nicht gelösten regulären Level;
-sind alle regulären Level gelöst, im ersten regulären Level.
+getrennt. Nach der Auswahl von Tidy Game startet das Spiel im ersten nicht
+gelösten regulären Level; sind alle regulären Level gelöst, im ersten regulären
+Level. Die Flip-7-Auswahl zeigt stattdessen den Punktezähler.
 
 ## Nicht-Ziele
 
 - Kein Build, kein Bundler, keine Abhängigkeiten. Siehe ADR 0001.
-- Keine Tastaturbedienung. Das Spiel ist auf Zeigen und Ziehen ausgelegt.
+- Das Sortierspiel selbst hat keine Tastaturbedienung. Es ist auf Zeigen und
+  Ziehen ausgelegt. Auswahl, Reiter und Zähler sind normale Bedienelemente.
 - Kein Konto, kein Netzwerk. Der Fortschritt liegt nur lokal im Browser.
 - Keine Level-Auswahl über die Adresse.
 - Erweiterte Level (`expanded: true`) verwenden keine Sondermechaniken.

@@ -2,8 +2,31 @@
 
 Die Node-Tests prüfen Regeln und Anzeige. Diese Schritte prüfen die Interaktion im Browser.
 
+## Spielauswahl und Reiter
+
+- Beim Öffnen ist nur die Auswahl zwischen Tidy Game und Flip 7 sichtbar.
+- Wähle beide Spiele nacheinander. Der gewählte Bereich und der aktive Reiter
+  passen zusammen.
+- Wechsle nach einem Zug und nach einer Punkteingabe den Reiter. Der Stand in
+  beiden Spielen bleibt erhalten.
+- Lade die Seite neu. Die Start-Auswahl erscheint wieder. Gespeicherte Level,
+  Namen und Punktzahlen bleiben erhalten.
+
+## Flip 7
+
+- Der Zähler startet mit zwei Spielern und 0 Punkten.
+- Ändere einen Namen. Füge einen Spieler hinzu und entferne ihn wieder.
+- Entferne Spieler bis nur einer bleibt. Weitere Entfernung wird abgelehnt.
+- Ändere Rundenpunkte mit Plus und Minus. Prüfe auch eine direkte Eingabe.
+- Addiere positive und negative Rundenpunkte. Nur die gewählte Gesamtpunktzahl
+  ändert sich. Das Zahlfeld steht danach auf 0.
+- Lade die Seite neu. Namen und Gesamtpunktzahlen bleiben erhalten.
+- Setze die Partie zurück. Nach der Rückfrage sind alle Punktzahlen 0 und die
+  Namen bleiben bestehen.
+
 ## Grundbetrieb
 
+- Wähle Tidy Game.
 - Ziehe ein Item in ein anderes Fach. Das Ziel bekommt einen grünen Rand.
 - Ziehe ein Item über kein Fach. Es gleitet zurück.
 - Ziehe ein Item in ein volles Fach. Das Fach schüttelt sich und meldet `voll`.

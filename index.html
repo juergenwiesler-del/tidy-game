@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Tidy Game – ein kleines Sortier-Spiel für Browser auf Desktop und Handy." />
+    <meta name="description" content="Spielabend mit Tidy Game und einem Punktezähler für Flip 7." />
     <meta name="color-scheme" content="light" />
-    <title>Tidy Game</title>
+    <title>Spielabend</title>
     <link rel="stylesheet" href="styles.css" />
     <link
       rel="icon"
@@ -15,11 +15,34 @@
   <body>
     <main class="shell">
       <header class="head">
-        <h1>Tidy Game</h1>
-        <p class="pitch">Gleiche Items in ein Fach. Ein kleines Sortier-Spiel für Desktop und Handy.</p>
+        <h1 id="app-title">Spielabend</h1>
+        <p class="pitch" id="app-pitch">Wähle ein Spiel für deine Runde.</p>
       </header>
 
-      <section class="stage">
+      <section class="game-picker" id="game-picker" aria-labelledby="game-picker-title">
+        <h2 id="game-picker-title">Welches Spiel möchtet ihr spielen?</h2>
+        <div class="game-options">
+          <button class="game-choice" id="pick-tidy" type="button">
+            <strong>Tidy Game</strong>
+            <span>Items sortieren und Level lösen</span>
+          </button>
+          <button class="game-choice" id="pick-flip7" type="button">
+            <strong>Flip 7</strong>
+            <span>Punkte für alle Spieler zählen</span>
+          </button>
+        </div>
+      </section>
+
+      <nav class="game-tabs" id="game-tabs" aria-label="Spiele" hidden>
+        <button class="game-tab" id="tidy-tab" type="button" aria-pressed="false">
+          Tidy Game
+        </button>
+        <button class="game-tab" id="flip7-tab" type="button" aria-pressed="false">
+          Flip 7
+        </button>
+      </nav>
+
+      <section class="stage" id="tidy-panel" aria-labelledby="tidy-tab" hidden>
         <div class="stage-top">
           <div class="levels">
             <button class="arrow" id="prev" type="button" aria-label="Voriges Level">←</button>
@@ -44,6 +67,19 @@
           <button class="reset" id="reset" type="button">Neu starten</button>
           <p class="done" id="done" hidden>Fertig! Jede Sorte hat ein eigenes Fach.</p>
         </div>
+      </section>
+
+      <section class="stage" id="flip7-panel" aria-labelledby="flip7-tab" hidden>
+        <div class="flip7-head">
+          <div>
+            <h2>Flip 7</h2>
+            <p class="hint">Trage die Rundenpunkte ein. Das Spielziel sind 200 Punkte.</p>
+          </div>
+          <button class="reset" id="flip7-reset" type="button">Partie zurücksetzen</button>
+        </div>
+        <ul class="flip7-players" id="flip7-players"></ul>
+        <button class="results flip7-add" id="flip7-add" type="button">Spieler hinzufügen</button>
+        <p class="status" id="flip7-status" role="status"></p>
       </section>
 
       <dialog class="boom-dialog" id="boom-dialog" aria-labelledby="boom-title">
