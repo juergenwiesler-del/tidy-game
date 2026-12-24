@@ -20,6 +20,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -58,6 +62,208 @@ body {
   margin: 0.35rem 0 0.7rem;
   color: var(--ink-soft);
   text-wrap: balance;
+}
+
+.game-picker {
+  padding: 1.2rem;
+  border: 1px solid #d6e0ea;
+  border-radius: var(--radius);
+  background: linear-gradient(168deg, #ffffff 0%, #f5f8fb 100%);
+  box-shadow: 0 8px 18px -12px rgb(42 65 88 / 24%);
+}
+
+.game-picker h2 {
+  margin: 0 0 1rem;
+  color: var(--ink-strong);
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.game-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid #cbd9e6;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #e6eef7 100%);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+
+.game-choice strong {
+  color: var(--ink-strong);
+  font-size: 1.2rem;
+}
+
+.game-choice span {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.game-choice:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.game-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: 8px;
+  background: #e2eaf2;
+}
+
+.game-tab {
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-tab[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--ink-strong);
+  box-shadow: 0 2px 5px rgb(39 70 100 / 16%);
+}
+
+.flip7-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.flip7-head h2 {
+  margin: 0;
+  color: var(--ink-strong);
+}
+
+.flip7-head .hint {
+  margin: 0.35rem 0 0;
+}
+
+.flip7-players {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flip7-player {
+  padding: 0.8rem;
+  border: 1px solid #d6e0ea;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.flip7-player-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.6rem;
+}
+
+.flip7-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd9e6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.flip7-score {
+  display: block;
+  min-width: 4.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #cbdcec;
+  border-radius: 6px;
+  background: #e8f1fa;
+  color: #285276;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.flip7-entry {
+  display: grid;
+  grid-template-columns: 2rem minmax(4rem, 1fr) 2rem auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.flip7-adjust,
+.flip7-apply,
+.flip7-remove {
+  border: 1px solid #cbd9e6;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.flip7-adjust {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #e6eef7 100%);
+  color: #285276;
+  font-size: 1.1rem;
+}
+
+.flip7-round {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem;
+  border: 1px solid #cbd9e6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+}
+
+.flip7-apply {
+  padding: 0.45rem 0.7rem;
+  background: linear-gradient(180deg, #ffffff 0%, #e6eef7 100%);
+  color: #285276;
+  font-size: 0.85rem;
+}
+
+.flip7-remove {
+  grid-column: 1 / -1;
+  justify-self: end;
+  padding: 0.25rem 0.5rem;
+  border-color: transparent;
+  background: transparent;
+  color: #8c3a2e;
+  font-size: 0.75rem;
+}
+
+.flip7-add {
+  align-self: flex-start;
 }
 
 /* Die Bühne: heller Kasten um Regal und Fußbereich */
@@ -477,7 +683,14 @@ body {
 .results-reset:focus-visible,
 .results-close:focus-visible,
 .result:focus-visible,
-.boom-ok:focus-visible {
+.boom-ok:focus-visible,
+.game-choice:focus-visible,
+.game-tab:focus-visible,
+.flip7-name:focus-visible,
+.flip7-round:focus-visible,
+.flip7-adjust:focus-visible,
+.flip7-apply:focus-visible,
+.flip7-remove:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -542,6 +755,20 @@ body {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (max-width: 24rem) {
+  .game-options {
+    grid-template-columns: 1fr;
+  }
+
+  .flip7-entry {
+    grid-template-columns: 2rem minmax(3rem, 1fr) 2rem;
+  }
+
+  .flip7-apply {
+    grid-column: 1 / -1;
   }
 }
 

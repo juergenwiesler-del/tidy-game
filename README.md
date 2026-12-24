@@ -1,11 +1,18 @@
 # tidy-game
 
-Ein Sortier-Spiel im Browser — gedacht für Desktop und Handy.
+Tidy Game und ein Punktezähler für Flip 7 im Browser — gedacht für Desktop und Handy.
 
 Stand: **20 reguläre Level und 3 Bonus-Level sind spielbar**. Die Seite ist
 bewusst ohne Build gebaut:
 reines HTML, CSS und JavaScript (ES-Module), keine Abhängigkeiten, kein
 `node_modules`.
+
+## Spielauswahl
+
+Beim Öffnen der Seite wählst du **Tidy Game** oder **Flip 7**. Nach der Auswahl
+wechselst du über die Reiter-Leiste zwischen beiden Bereichen. Die Auswahl
+erscheint bei jedem Neuladen wieder. Gespielte Level und Flip-7-Punktzahlen
+bleiben trotzdem lokal gespeichert.
 
 ## Spielen
 
@@ -30,6 +37,21 @@ nach Level 20 kommt Level 1. Bonus-Level öffnest du im separaten Bonus-Bereich
 im Ergebnis-Dialog. Mit „Neu starten“ beginnt das aktuelle Level von vorn.
 
 Das Spiel selbst hat keine Tastaturbedienung. Es ist auf Zeigen und Ziehen ausgelegt.
+
+## Flip 7 Punktezähler
+
+Der Zähler startet mit zwei Spielern. Namen lassen sich ändern. Über
+„Spieler hinzufügen“ und „Entfernen“ passt du die Runde an. Mindestens ein
+Spieler bleibt bestehen.
+
+Trage die Rundenpunkte in das Zahlfeld ein. Plus und Minus ändern den Wert um
+1. „Addieren“ rechnet den Wert zur Gesamtpunktzahl des Spielers. Negative Werte
+korrigieren eine falsche Eingabe. „Partie zurücksetzen“ löscht nach einer
+Rückfrage alle Punktzahlen, aber nicht die Namen.
+
+Namen und Punktzahlen liegen unter `tidy-game:flip7` im `localStorage`. Der
+Zähler berechnet keine Kartenwerte und ermittelt keinen Gewinner. Das
+offizielle Spielziel sind 200 Punkte.
 
 ## Die Level
 
@@ -102,8 +124,8 @@ Der Befehl prüft drei Bereiche:
   Modul-Script ist eingebunden, und es gibt keine Debug-Reste.
 - **Level:** alle Level sind lösbar, und die reguläre Schwierigkeit fällt nicht ab
   (`node tools/levels.mjs`).
-- **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js` und
-  das Laden der Seite.
+- **Tests:** `node --test tests/*.test.js` prüft die Regeln in `src/rules.js`,
+  den Flip-7-Zähler, seinen Speicher, die Spielauswahl und das Laden der Seite.
 
 Der manuelle Testplan für Browser-Interaktion steht in
 [docs/manual-test.md](docs/manual-test.md).
@@ -126,10 +148,12 @@ src/types.js                die Sorten und ihre Bilder
 src/levels.js               Level, Kategorien und Reihenfolge
 src/rules.js                die Regeln als reine Funktionen, ohne DOM
 src/progress.js             Speicher für Ergebnisse und Zeiten
+src/flip7.js                Flip-7-Zähler und sein lokaler Speicher
 src/view.js                 zeichnet den Zustand ins DOM
-src/main.js                 Einstieg: Zeiger, Züge, Level-Wechsel
+src/main.js                 Einstieg: Spielauswahl, Zeiger, Züge, Level-Wechsel
 tests/rules.test.js         Tests der Regeln (node --test)
-tests/app.test.js           Smoke Test: die Seite lädt und zeichnet Level 1
+tests/app.test.js           Tests für Spielauswahl, Reiter und Level 1
+tests/flip7.test.js         Tests für Zähler und gespeicherte Punktzahlen
 tests/progress.test.js      Tests für gespeicherte Ergebnisse
 tests/view.test.js          Tests für Zähler und Ergebnisanzeige
 tests/levels.test.js        Tests für Kategorien und Level-Reihenfolge

@@ -1,12 +1,13 @@
 // Einstieg: verbindet Eingabe, Regeln und Anzeige. Der Zustand liegt hier,
 // die Regeln stehen in rules.js, das Zeichnen in view.js.
-// Bedienung: Ziehen mit Maus oder Finger. Es gibt keine Tastaturbedienung.
+// Bedienung des Sortier-Spiels: Ziehen mit Maus oder Finger.
 
 import { TYPES } from './types.js';
 import { LEVELS, REGULAR_LEVELS, BONUS_LEVELS, levelLabel, levelTitle } from './levels.js';
 import { createBins, getMoveBlocker, isComplete, isFrozen, isGrabbable, isWon, moveItem, openLock } from './rules.js';
 import { mount, paint, paintTimer, paintResults, markOver, shake, binAt } from './view.js';
 import { loadResults, saveResults, clearResults, markSolved } from './progress.js';
+import { initFlip7 } from './flip7.js';
 
 /** Ab dieser Strecke in Pixeln gilt ein Zeigerdruck als Ziehen. */
 const DRAG_THRESHOLD = 6;
@@ -26,6 +27,14 @@ const resultsResetEl = document.querySelector('#results-reset');
 const resultsCloseEl = document.querySelector('#results-close');
 const boomDialogEl = document.querySelector('#boom-dialog');
 const boomOkEl = document.querySelector('#boom-ok');
+const pickerEl = document.querySelector('#game-picker');
+const tabsEl = document.querySelector('#game-tabs');
+const tidyPanelEl = document.querySelector('#tidy-panel');
+const flipPanelEl = document.querySelector('#flip7-panel');
+const tidyTabEl = document.querySelector('#tidy-tab');
+const flipTabEl = document.querySelector('#flip7-tab');
+const appTitleEl = document.querySelector('#app-title');
+const appPitchEl = document.querySelector('#app-pitch');
 
 /**
  * Der lokale Speicher. In manchen Umgebungen (zum Beispiel privates Fenster)
@@ -62,6 +71,10 @@ let startedAt = 0;
 /** Die laufende Timer-Uhr, oder null. */
 let timerId = null;
 
+let activeGame = null;
+let tidyStarted = false;
+let pausedSeconds = 0;
+
 /** Schreibt eine Meldung in die Live-Zeile. Die Vorlesehilfe liest sie vor. */
 function say(text) {
   statusEl.textContent = text;
@@ -78,10 +91,10 @@ function elapsedSeconds() {
 }
 
 /** Startet die Level-Uhr neu. Es gibt kein Zeitlimit, sie zeigt nur die Zeit. */
-function startTimer() {
+function startTimer(initialSeconds = 0) {
   if (timerId !== null) clearInterval(timerId);
-  startedAt = Date.now();
-  paintTimer(0);
+  startedAt = Date.now() - initialSeconds * 1000;
+  paintTimer(initialSeconds);
   timerId = setInterval(() => paintTimer(elapsedSeconds()), 1000);
   // In Node (Test) hält die Uhr den Prozess sonst offen.
   timerId.unref?.();
@@ -93,6 +106,17 @@ function stopTimer() {
   timerId = null;
 }
 
+function pauseTimer() {
+  if (timerId === null) return;
+  pausedSeconds = elapsedSeconds();
+  stopTimer();
+}
+
+function resumeTimer() {
+  if (timerId !== null || isWon(bins, current.capacity)) return;
+  startTimer(pausedSeconds);
+}
+
 /** Schreibt die Zahl der gelösten Level in die Ergebnisse-Schaltfläche. */
 function updateResultsButton() {
   resultsEl.textContent = `Ergebnisse (${results.done.length} / ${LEVELS.length})`;
@@ -100,7 +124,7 @@ function updateResultsButton() {
 
 /**
  * Der Index des ersten nicht gelösten regulären Levels.
- * Beim Öffnen startet das Spiel dort.
+ * Nach der Auswahl von Tidy Game startet das Spiel dort.
  */
 function firstUnsolved() {
   for (const level of REGULAR_LEVELS) {
@@ -124,6 +148,7 @@ function reset() {
   bins = createBins(current);
   locks = new Set(current.locked ?? []);
   drag = null;
+  pausedSeconds = 0;
   startTimer();
   draw();
 }
@@ -147,6 +172,7 @@ function announce(text, binIndex) {
  */
 function start(at) {
   stopTimer();
+  pausedSeconds = 0;
   current = LEVELS[(at + LEVELS.length) % LEVELS.length];
   mount(current);
   reset();
@@ -159,6 +185,37 @@ function start(at) {
   nextEl.setAttribute('aria-label', current.category === 'bonus' ? 'Nächstes Bonus-Level' : 'Nächstes Level');
   updateResultsButton();
   say(`${label}.`);
+}
+
+function selectGame(game) {
+  if (activeGame === game) return;
+  if (activeGame === 'tidy') pauseTimer();
+  const tidy = game === 'tidy';
+  activeGame = game;
+  pickerEl.hidden = true;
+  tabsEl.hidden = false;
+  tidyPanelEl.hidden = !tidy;
+  flipPanelEl.hidden = tidy;
+  tidyTabEl.setAttribute('aria-pressed', String(tidy));
+  flipTabEl.setAttribute('aria-pressed', String(!tidy));
+  appTitleEl.textContent = tidy ? 'Tidy Game' : 'Flip 7';
+  appPitchEl.textContent = tidy
+    ? 'Gleiche Items in ein Fach. Ein kleines Sortier-Spiel für Desktop und Handy.'
+    : 'Haltet die Punkte eurer Flip-7-Runde fest.';
+
+  if (!tidy) {
+    document.title = 'Flip 7 – Punktezähler';
+    return;
+  }
+
+  if (!tidyStarted) {
+    tidyStarted = true;
+    start(firstUnsolved());
+    return;
+  }
+
+  document.title = `${levelTitle(current)} – Tidy Game`;
+  resumeTimer();
 }
 
 /** Beendet das Ziehen und setzt das Item an seinen Platz zurück. */
@@ -370,4 +427,9 @@ boomDialogEl.addEventListener('close', () => {
   say('Neu gestartet.');
 });
 
-start(firstUnsolved());
+initFlip7(storage);
+
+document.querySelector('#pick-tidy').addEventListener('click', () => selectGame('tidy'));
+document.querySelector('#pick-flip7').addEventListener('click', () => selectGame('flip7'));
+tidyTabEl.addEventListener('click', () => selectGame('tidy'));
+flipTabEl.addEventListener('click', () => selectGame('flip7'));
